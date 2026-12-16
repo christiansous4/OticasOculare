@@ -1,0 +1,345 @@
+import { FormEvent, useRef, useState } from 'react';
+import { AlertCircle, ArrowUpRight, CheckCircle2, ChevronDown } from 'lucide-react';
+import { CHANNEL_TOPICS, WHATSAPP_PHONE } from '../data/oculareData';
+import { saveConsultationRequest } from '../lib/consultationService';
+import { WhatsAppIcon } from './SocialIcons';
+
+interface FormState {
+  name: string;
+  phone: string;
+  interest: string;
+  notes: string;
+}
+
+const INITIAL_FORM: FormState = {
+  name: '',
+  phone: '',
+  interest: CHANNEL_TOPICS[0].label,
+  notes: '',
+};
+
+function buildPersonalizedMessage(data: FormState): string {
+  const lines = [
+    'Olá, equipe Oculare! Gostaria de solicitar um atendimento personalizado:',
+    '',
+    `• Nome: ${data.name.trim()}`,
+    `• WhatsApp: ${data.phone.trim()}`,
+    `• Interesse: ${data.interest}`,
+  ];
+
+  const cleanNotes = data.notes.trim();
+  if (cleanNotes) {
+    lines.push(`• Observações: ${cleanNotes}`);
+  }
+
+  return lines.join('\n');
+}
+
+function buildWhatsAppUrl(message: string): string {
+  return `https://api.whatsapp.com/send?phone=${WHATSAPP_PHONE}&text=${encodeURIComponent(message)}`;
+}
+
+function extractBrazilDigits(raw: string): string {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.length > 11 && digits.startsWith('55')) {
+    digits = digits.slice(2);
+  }
+  return digits.slice(0, 11);
+}
+
+function formatBrazilPhone(raw: string): string {
+  const digits = extractBrazilDigits(raw);
+  if (digits.length === 0) return '';
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7, 11)}`;
+}
+
+function validateBrazilPhone(digits: string): string | null {
+  if (digits.length === 0) {
+    return 'Informe seu número de WhatsApp com DDD.';
+  }
+  if (digits.length < 10) {
+    return 'Número incompleto. Informe o DDD e os 9 dígitos (ex.: (99) 99999-9999).';
+  }
+  const ddd = Number(digits.slice(0, 2));
+  if (ddd < 11 || ddd > 99 || ddd % 10 === 0) {
+    return 'Informe um DDD válido (ex.: 99, 86, 11).';
+  }
+  const subscriber = digits.slice(2);
+  if (/^(\d)\1+$/.test(digits) || /^(\d)\1+$/.test(subscriber)) {
+    return 'Informe um número de WhatsApp válido e real.';
+  }
+  if (digits.length === 10 && digits[2] === '9') {
+    return 'Falta um dígito no número com 9 (ex.: (99) 99999-9999).';
+  }
+  if (digits.length === 11 && digits[2] !== '9') {
+    return 'Celulares com 11 dígitos devem começar com 9 após o DDD.';
+  }
+  return null;
+}
+
+export function ConsultationForm() {
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
+  const [submitted, setSubmitted] = useState<{
+    data: FormState;
+    message: string;
+    url: string;
+  } | null>(null);
+  const lastSavedSignatureRef = useRef<string | null>(null);
+
+  const digitsOnly = extractBrazilDigits(form.phone);
+  const phoneError = validateBrazilPhone(digitsOnly);
+  const isFormReady = form.name.trim().length >= 2 && phoneError === null;
+  const currentMessage = buildPersonalizedMessage(form);
+  const currentWhatsAppUrl = buildWhatsAppUrl(currentMessage);
+
+  const validate = (): boolean => {
+    const nextErrors: { name?: string; phone?: string } = {};
+    if (form.name.trim().length < 2) {
+      nextErrors.name = 'Informe seu nome completo para prepararmos o atendimento.';
+    }
+    if (phoneError) {
+      nextErrors.phone = phoneError;
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const persistLeadInBackground = (data: FormState) => {
+    const signature = `${data.name.trim()}|${data.phone.trim()}|${data.interest}|${data.notes.trim()}`;
+    if (lastSavedSignatureRef.current === signature) {
+      return;
+    }
+    lastSavedSignatureRef.current = signature;
+
+    void saveConsultationRequest({
+      name: data.name,
+      phone: data.phone,
+      interest: data.interest,
+      notes: data.notes,
+    }).catch(() => {
+      lastSavedSignatureRef.current = null;
+    });
+  };
+
+  const confirmSubmission = (message: string, url: string) => {
+    persistLeadInBackground(form);
+    window.setTimeout(() => {
+      setSubmitted({
+        data: { ...form },
+        message,
+        url,
+      });
+    }, 120);
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!validate()) return;
+
+    const link = document.createElement('a');
+    link.href = currentWhatsAppUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    confirmSubmission(currentMessage, currentWhatsAppUrl);
+  };
+
+  if (submitted) {
+    return (
+      <div className="bg-white border border-[#E2E0D9] p-5 sm:p-8 rounded-sm">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-[#1A332C] shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="min-w-0">
+            <h3 className="font-serif text-2xl font-semibold text-[#141413]">
+              Atendimento pronto no WhatsApp
+            </h3>
+            <p className="mt-2 text-sm text-[#4B4B47] leading-relaxed">
+              Preparamos sua mensagem,{' '}
+              <strong className="font-medium text-[#141413]">{submitted.data.name}</strong>. Basta
+              tocar em <strong className="font-medium text-[#141413]">Enviar</strong> na conversa
+              que abriu ou clicar no botão abaixo para abrir o WhatsApp.
+            </p>
+          </div>
+        </div>
+
+        <pre className="mt-5 p-4 bg-[#F8F8F6] border border-[#E5E4DE] rounded-sm text-xs leading-relaxed text-[#363532] whitespace-pre-wrap break-words font-sans">
+          {submitted.message}
+        </pre>
+
+        <div className="mt-6 pt-5 border-t border-[#EAE8E2] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+          <a
+            href={submitted.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-2.5 text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] rounded-sm transition-colors text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+          >
+            <WhatsAppIcon onDark className="w-5 h-5 shrink-0" />
+            <span>Abrir no WhatsApp</span>
+            <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitted(null);
+              setErrors({});
+            }}
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 text-sm font-medium text-[#141413] border border-[#D4D1C8] hover:border-[#141413] rounded-sm transition-colors text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+          >
+            Editar dados
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="bg-white border border-[#E2E0D9] p-5 sm:p-8 rounded-sm space-y-5"
+    >
+      <div>
+        <h3 className="font-serif text-2xl font-semibold text-[#141413]">
+          Solicitar atendimento personalizado
+        </h3>
+        <p className="mt-1.5 text-sm text-[#5C5B57]">
+          Preencha seus dados para iniciar o atendimento direto no WhatsApp com sua solicitação
+          pronta.
+        </p>
+      </div>
+
+      <div>
+        <label htmlFor="oculare-name" className="block text-xs font-medium text-[#141413] mb-1.5">
+          Nome completo
+        </label>
+        <input
+          id="oculare-name"
+          type="text"
+          autoComplete="name"
+          value={form.name}
+          onChange={(e) => {
+            setForm((prev) => ({ ...prev, name: e.target.value }));
+            if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+          }}
+          placeholder="Ex.: Carolina Mendes"
+          className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C] transition-colors ${
+            errors.name ? 'border-[#991B1B]' : 'border-[#DCDAD2]'
+          }`}
+        />
+        {errors.name && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#991B1B]" role="alert">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{errors.name}</span>
+          </p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="oculare-phone" className="block text-xs font-medium text-[#141413] mb-1.5">
+            WhatsApp com DDD
+          </label>
+          <input
+            id="oculare-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={form.phone}
+            onChange={(e) => {
+              const formatted = formatBrazilPhone(e.target.value);
+              setForm((prev) => ({ ...prev, phone: formatted }));
+              if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+            }}
+            placeholder="(99) 99999-9999"
+            className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border rounded-sm text-[#141413] placeholder:text-[#8E8C84] tabular-nums focus:outline-none focus:border-[#1A332C] transition-colors ${
+              errors.phone ? 'border-[#991B1B]' : 'border-[#DCDAD2]'
+            }`}
+          />
+          {errors.phone && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#991B1B]" role="alert">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.phone}</span>
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="oculare-interest"
+            className="block text-xs font-medium text-[#141413] mb-1.5"
+          >
+            Interesse principal
+          </label>
+          <div className="relative">
+            <select
+              id="oculare-interest"
+              value={form.interest}
+              onChange={(e) => setForm((prev) => ({ ...prev, interest: e.target.value }))}
+              className="w-full min-h-[44px] appearance-none pl-3.5 pr-9 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border border-[#DCDAD2] rounded-sm text-[#141413] focus:outline-none focus:border-[#1A332C] transition-colors"
+            >
+              {CHANNEL_TOPICS.map((topic) => (
+                <option key={topic.id} value={topic.label}>
+                  {topic.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5C5B57]"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="oculare-notes" className="block text-xs font-medium text-[#141413] mb-1.5">
+          Observações ou formato de preferência (opcional)
+        </label>
+        <textarea
+          id="oculare-notes"
+          rows={3}
+          value={form.notes}
+          onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
+          placeholder="Ex.: Rosto oval, procuro armação leve."
+          className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border border-[#DCDAD2] rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C] transition-colors resize-none"
+        />
+      </div>
+
+      {isFormReady ? (
+        <a
+          href={currentWhatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            setErrors({});
+            confirmSubmission(currentMessage, currentWhatsAppUrl);
+          }}
+          className="w-full min-h-[46px] px-4 sm:px-6 py-3 inline-flex items-center justify-center text-center text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] rounded-sm transition-colors duration-150 leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+        >
+          Iniciar atendimento personalizado
+        </a>
+      ) : (
+        <button
+          type="submit"
+          className="w-full min-h-[46px] px-4 sm:px-6 py-3 text-center text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] rounded-sm transition-colors duration-150 leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+        >
+          Iniciar atendimento personalizado
+        </button>
+      )}
+
+      <p className="text-[11px] leading-relaxed text-[#6E6D68] text-center">
+        Ao iniciar, seus dados ficam registrados para que nossa equipe possa retornar seu contato.
+      </p>
+    </form>
+  );
+}

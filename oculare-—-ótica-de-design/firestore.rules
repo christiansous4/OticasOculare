@@ -1,0 +1,169 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email.lower() == 'christiankawan192@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(id) {
+      return id is string &&
+        id.size() >= 5 &&
+        id.size() <= 128 &&
+        id == id.lower() &&
+        id.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidConsultationRequest(data) {
+      return data.keys().hasAll([
+          'name',
+          'phone',
+          'interest',
+          'status',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'phone',
+          'interest',
+          'notes',
+          'status',
+          'source',
+          'internalNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string &&
+        data.name.size() >= 2 &&
+        data.name.size() <= 100 &&
+        data.phone is string &&
+        data.phone.size() >= 10 &&
+        data.phone.size() <= 20 &&
+        data.phone.matches('^[0-9()+\\-\\s]{10,20}$') &&
+        data.interest is string &&
+        data.interest.size() <= 60 &&
+        data.interest in [
+          'Óculos de Grau + Lentes',
+          'Óculos Solar',
+          'Lentes de Prescrição',
+          'Consultoria de Visagismo'
+        ] &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        (!('internalNote' in data) || (data.internalNote is string && data.internalNote.size() <= 500)) &&
+        data.status is string &&
+        data.status in ['novo', 'em_atendimento', 'concluido'] &&
+        data.source is string &&
+        data.source == 'formulario_site' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data, adminEmail) {
+      return data.keys().hasAll(['email', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'addedBy', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 128 &&
+        data.email == adminEmail &&
+        data.email == data.email.lower() &&
+        data.email.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$') &&
+        data.addedBy is string &&
+        data.addedBy.size() >= 5 &&
+        data.addedBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    match /consultationRequests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(requestId) &&
+        isValidConsultationRequest(incoming()) &&
+        incoming().status == 'novo' &&
+        !('internalNote' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(requestId) &&
+        isValidConsultationRequest(incoming()) &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'internalNote',
+          'updatedAt'
+        ]) &&
+        incoming().name == existing().name &&
+        incoming().phone == existing().phone &&
+        incoming().interest == existing().interest &&
+        incoming().source == existing().source &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (!('notes' in existing()) && !('notes' in incoming())) ||
+          (('notes' in existing()) && ('notes' in incoming()) && incoming().notes == existing().notes)
+        );
+
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    match /admins/{adminEmail} {
+      allow get: if isValidEmailId(adminEmail) && (
+        isAdmin() ||
+        (isVerifiedUser() && request.auth.token.email.lower() == adminEmail)
+      );
+      allow list: if isAdmin();
+
+      allow create: if isValidEmailId(adminEmail) &&
+        isValidAdminMember(incoming(), adminEmail) &&
+        isBootstrappedAdmin() &&
+        incoming().addedBy == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isValidEmailId(adminEmail) &&
+        isBootstrappedAdmin() &&
+        adminEmail != 'christiankawan192@gmail.com';
+    }
+  }
+}

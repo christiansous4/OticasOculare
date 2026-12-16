@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "ConsultationRequest": {
+      "title": "Solicitação de Atendimento",
+      "description": "Contato registrado quando o cliente inicia o atendimento personalizado no site.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nome completo informado pelo cliente."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^[0-9()+\\-\\s]{10,20}$",
+          "description": "Número de WhatsApp com DDD informado pelo cliente."
+        },
+        "interest": {
+          "type": "string",
+          "enum": [
+            "Óculos de Grau + Lentes",
+            "Óculos Solar",
+            "Lentes de Prescrição",
+            "Consultoria de Visagismo"
+          ],
+          "maxLength": 60,
+          "description": "Interesse principal selecionado no formulário."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Observações opcionais digitadas pelo cliente."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["novo", "em_atendimento", "concluido"],
+          "description": "Estágio do atendimento na equipe da Oculare."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["formulario_site"],
+          "description": "Origem fixa da solicitação."
+        },
+        "internalNote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Anotação interna da equipe da Oculare sobre o atendimento."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora do servidor no registro inicial."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora do servidor na última atualização."
+        }
+      },
+      "required": ["name", "phone", "interest", "status", "source", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "Membro Autorizado da Loja",
+      "description": "E-mail autorizado a acessar o painel restrito de atendimentos da Oculare.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$",
+          "description": "E-mail Google em minúsculas do colaborador autorizado."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 128,
+          "description": "E-mail do administrador responsável pela autorização."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora do servidor na criação do acesso."
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/consultationRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/ConsultationRequest"
+      },
+      "description": "Solicitações de atendimento criadas pelos clientes no formulário e gerenciadas exclusivamente pela equipe autorizada da Oculare."
+    },
+    "/admins/{adminEmail}": {
+      "schema": {
+        "$ref": "#/entities/AdminMember"
+      },
+      "description": "Lista de e-mails Google autorizados a acessar o painel restrito da Oculare."
+    }
+  }
+}
