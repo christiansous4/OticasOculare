@@ -1,0 +1,6 @@
+{
+  "name": "Oculare — Ótica de Design e Curadoria Autoral",
+  "description": "Ótica Oculare em Timon – MA. Óculos de grau e solares com lentes sob medida e atendimento pelo WhatsApp. Unidades no Cocais Shopping e Parque Alvorada.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

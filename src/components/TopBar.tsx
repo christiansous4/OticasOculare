@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+
+const NAV_ITEMS = [
+  { label: 'Início', href: '#' },
+  { label: 'Canais e Consultoria', href: '#contato' },
+  { label: 'Localização', href: '#localizacao' },
+] as const;
+
+export function TopBar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-sm border-b border-[#E5E4DE]">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4 sm:gap-8">
+        <a
+          href="#"
+          aria-label="Oculare — Início"
+          className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A332C]"
+        >
+          <BrandLogo size="header" />
+        </a>
+
+        <nav
+          aria-label="Navegação principal"
+          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#4B4B47]"
+        >
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="relative py-1 hover:text-[#141413] transition-colors duration-150 whitespace-nowrap shrink-0 after:absolute after:left-0 after:bottom-0 after:h-px after:w-0 after:bg-[#141413] hover:after:w-full after:transition-all after:duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A332C]"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
+          className="md:hidden inline-flex items-center justify-center w-11 h-11 text-[#141413] hover:bg-[#EFECE6] rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#1A332C]"
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {/* Mobile navigation drawer */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-[#E5E4DE] bg-[#F8F8F6] px-5 sm:px-6 py-4">
+          <nav aria-label="Navegação móvel" className="flex flex-col">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] flex items-center py-2.5 text-base font-medium text-[#141413] border-b border-[#EAE8E2] last:border-b-0"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
