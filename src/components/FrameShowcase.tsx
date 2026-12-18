@@ -101,14 +101,9 @@ export function FrameShowcase() {
           {/* Editorial Details & Curated 6-Frame Mosaic */}
           <ScrollReveal delayMs={80} className="lg:col-span-7 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-xs font-medium tracking-wide text-[#1A332C]">
-                  Vitrine Oculare · Seleção da loja
-                </p>
-                <span className="text-xs font-medium tabular-nums text-[#4F4A42]">
-                  {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                </span>
-              </div>
+              <p className="text-xs font-medium tracking-wide text-[#1A332C]">
+                Vitrine Oculare · Seleção da loja
+              </p>
 
               <div key={activeItem.id} className="mt-5 sm:mt-6 animate-oculare-fade-up">
                 <div className="flex items-center gap-2 text-xs font-medium text-[#4F4A42]">
