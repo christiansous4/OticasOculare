@@ -402,10 +402,49 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code ?? '')
+          : '';
       const message = error instanceof Error ? error.message : String(error);
-      if (!message.includes('popup-closed-by-user')) {
-        setAuthError('Não foi possível concluir o login com o Google. Tente novamente.');
+
+      if (code === 'auth/popup-closed-by-user' || message.includes('popup-closed-by-user')) {
+        return;
       }
+
+      if (code === 'auth/unauthorized-domain' || message.includes('unauthorized-domain')) {
+        const host = window.location.hostname;
+        setAuthError(
+          `Este domínio (${host}) não está autorizado no Firebase Authentication. Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+        return;
+      }
+
+      if (code === 'auth/popup-blocked' || message.includes('popup-blocked')) {
+        setAuthError(
+          'O navegador bloqueou a janela de login do Google. Libere os pop-ups para este site e tente novamente.'
+        );
+        return;
+      }
+
+      if (code === 'auth/operation-not-allowed' || message.includes('operation-not-allowed')) {
+        setAuthError(
+          'O login com Google não está ativado no Firebase Console (Authentication → Sign-in method → Google).'
+        );
+        return;
+      }
+
+      if (code === 'auth/network-request-failed' || message.includes('network-request-failed')) {
+        setAuthError('Falha de conexão ao tentar entrar com o Google. Verifique sua internet e tente novamente.');
+        return;
+      }
+
+      console.error('Erro no login com Google:', error);
+      setAuthError(
+        code
+          ? `Não foi possível concluir o login com o Google (${code}). Tente novamente.`
+          : 'Não foi possível concluir o login com o Google. Tente novamente.'
+      );
     }
   };
 
