@@ -17,9 +17,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { StoreAdminPanel } from './components/StoreAdminPanel';
 
 function isPanelLocation(): boolean {
-  const hash = window.location.hash.toLowerCase();
-  const params = new URLSearchParams(window.location.search);
-  return hash === '#painel' || params.get('painel') === '1';
+  const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  return pathname === '/painel';
 }
 
 export default function App() {
@@ -29,10 +28,8 @@ export default function App() {
     const syncPanelRoute = () => {
       setShowAdminPanel(isPanelLocation());
     };
-    window.addEventListener('hashchange', syncPanelRoute);
     window.addEventListener('popstate', syncPanelRoute);
     return () => {
-      window.removeEventListener('hashchange', syncPanelRoute);
       window.removeEventListener('popstate', syncPanelRoute);
     };
   }, []);
@@ -69,7 +66,7 @@ export default function App() {
       if (!anchor) return;
 
       const href = anchor.getAttribute('href');
-      if (!href || href === '#painel') return;
+      if (!href) return;
 
       if (href === '#') {
         event.preventDefault();
@@ -94,16 +91,9 @@ export default function App() {
     };
   }, [showAdminPanel]);
 
-  const openAdminPanel = () => {
-    if (window.location.hash !== '#painel') {
-      window.location.hash = '#painel';
-    }
-    setShowAdminPanel(true);
-  };
-
   const closeAdminPanel = () => {
-    if (window.location.hash === '#painel') {
-      window.history.replaceState(null, '', window.location.pathname);
+    if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/painel') {
+      window.history.pushState(null, '', '/');
     }
     setShowAdminPanel(false);
   };
@@ -329,16 +319,6 @@ export default function App() {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6E6D68]">
             <span>© 2026 Oculare. Todos os direitos reservados.</span>
-            <a
-              href="#painel"
-              onClick={(event) => {
-                event.preventDefault();
-                openAdminPanel();
-              }}
-              className="text-[#8E8C84] hover:text-[#141413] transition-colors"
-            >
-              Área da loja
-            </a>
           </div>
         </ScrollReveal>
       </footer>

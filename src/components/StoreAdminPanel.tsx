@@ -63,8 +63,8 @@ function buildCustomerOutreachUrl(item: ConsultationRequestItem): string {
     digits = `55${digits}`;
   }
   const firstName = item.name.trim().split(/\s+/)[0] || item.name.trim();
-  const text = `Olá, ${firstName}! Aqui é da Ótica Oculare. Recebemos sua solicitação de atendimento para ${item.interest} e estamos à disposição para ajudar.`;
-  return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
+  const text = `Olá, ${firstName}! Somos das Óticas Oculare e estamos entrando em contato pois verificamos que você desistiu de entrar em contato conosco. Podemos ajudar você com algo?`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
 function RequestCard({
@@ -105,6 +105,8 @@ function RequestCard({
     }
   };
 
+  const outreachUrl = buildCustomerOutreachUrl(item);
+
   return (
     <article className="bg-white border border-[#E2E0D9] rounded-sm p-5 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
@@ -120,8 +122,21 @@ function RequestCard({
             </span>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5C5B57] tabular-nums">
-            <span className="font-medium text-[#141413]">{item.phone}</span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#5C5B57] tabular-nums">
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <span className="font-medium text-[#141413]">{item.phone}</span>
+              <a
+                href={outreachUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Abrir contato direto no WhatsApp via wa.me"
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-[#1A332C] bg-[#F2F6F4] hover:bg-[#E4ECE8] border border-[#1A332C]/25 rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+              >
+                <WhatsAppIcon className="w-3 h-3 shrink-0" />
+                <span>wa.me</span>
+                <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+              </a>
+            </span>
             <span aria-hidden="true">·</span>
             <span>{item.interest}</span>
             <span aria-hidden="true">·</span>
@@ -130,7 +145,7 @@ function RequestCard({
         </div>
 
         <a
-          href={buildCustomerOutreachUrl(item)}
+          href={outreachUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] rounded-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
