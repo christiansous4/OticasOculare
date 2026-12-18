@@ -1,12 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import {
-  getRedirectResult,
-  onAuthStateChanged,
-  signInWithPopup,
-  signInWithRedirect,
-  signOut,
-  User,
-} from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -291,6 +284,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   const [user, setUser] = useState<User | null>(null);
   const [checkingAdmin, setCheckingAdmin] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [requests, setRequests] = useState<ConsultationRequestItem[]>([]);
@@ -310,18 +304,6 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   }
 
   useEffect(() => {
-    void getRedirectResult(auth).catch((error) => {
-      const code =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? String((error as { code?: unknown }).code ?? '')
-          : '';
-      if (code === 'auth/unauthorized-domain') {
-        const host = window.location.hostname;
-        setAuthError(
-          `Domínio não autorizado no Firebase (${host}). Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`
-        );
-      }
-    });
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
@@ -423,7 +405,11 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
         : '';
     const message = error instanceof Error ? error.message : String(error);
 
-    if (code === 'auth/popup-closed-by-user' || message.includes('popup-closed-by-user')) {
+    if (
+      code === 'auth/popup-closed-by-user' ||
+      code === 'auth/cancelled-popup-request' ||
+      message.includes('popup-closed-by-user')
+    ) {
       return null;
     }
 
@@ -433,7 +419,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
     }
 
     if (code === 'auth/popup-blocked' || message.includes('popup-blocked')) {
-      return 'O navegador bloqueou a janela de login do Google. Libere os pop-ups para este site e tente novamente.';
+      return 'O navegador bloqueou a janela de login do Google. Libere os pop-ups na barra de endereço para este site (ou abra no Chrome/Safari fora do WhatsApp/Instagram) e clique novamente.';
     }
 
     if (code === 'auth/operation-not-allowed' || message.includes('operation-not-allowed')) {
@@ -451,30 +437,16 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   };
 
   const handleGoogleSignIn = async () => {
+    if (signingIn) return;
     setAuthError(null);
+    setSigningIn(true);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
-      const code =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? String((error as { code?: unknown }).code ?? '')
-          : '';
-      const message = error instanceof Error ? error.message : String(error);
-      const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
-
-      if ((code === 'auth/popup-blocked' || message.includes('popup-blocked')) && !isInIframe) {
-        try {
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        } catch (redirectError) {
-          const formattedRedirect = formatAuthError(redirectError);
-          if (formattedRedirect) setAuthError(formattedRedirect);
-          return;
-        }
-      }
-
       const formatted = formatAuthError(error);
       if (formatted) setAuthError(formatted);
+    } finally {
+      setSigningIn(false);
     }
   };
 
@@ -562,12 +534,13 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
             )}
             <button
               type="button"
+              disabled={signingIn}
               onClick={() => {
                 void handleGoogleSignIn();
               }}
-              className="w-full min-h-[46px] px-5 py-3 text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] rounded-sm transition-colors"
+              className="w-full min-h-[46px] px-5 py-3 text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] disabled:opacity-70 rounded-sm transition-colors"
             >
-              Entrar com conta Google autorizada
+              {signingIn ? 'Abrindo login do Google...' : 'Entrar com conta Google autorizada'}
             </button>
           </div>
         ) : !isAdmin ? (
