@@ -15,6 +15,7 @@ import { InstagramIcon, WhatsAppIcon } from './components/SocialIcons';
 import { ScrollReveal } from './components/ScrollReveal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { StoreAdminPanel } from './components/StoreAdminPanel';
+import { FrameShowcase } from './components/FrameShowcase';
 
 function isPanelLocation(): boolean {
   const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -107,12 +108,12 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen min-h-[100dvh] flex flex-col bg-[#F8F8F6] text-[#141413]">
+    <div className="min-h-screen min-h-[100dvh] flex flex-col bg-[radial-gradient(ellipse_at_top_left,_#FAF9F5_0%,_transparent_55%),radial-gradient(ellipse_at_bottom_right,_#C9D1CA_0%,_transparent_60%),linear-gradient(135deg,_#F6F4EE_0%,_#E6E7E1_48%,_#D3D8D3_100%)] text-[#141413]">
       <TopBar />
 
       <main className="flex-1">
         {/* 1. Hero Editorial */}
-        <section className="border-b border-[#E5E4DE]">
+        <section className="border-b border-[#D6D9D4]">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10 py-8 sm:py-12 lg:py-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
               {/* Editorial copy column */}
@@ -153,7 +154,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* 2. Canais Oficiais Minimalistas & Formulário de Contato */}
+        {/* 2. Vitrine de Armações com Animação Suave */}
+        <FrameShowcase />
+
+        {/* 3. Canais Oficiais Minimalistas & Formulário de Contato */}
         <section id="contato" className="py-12 sm:py-16 lg:py-24 scroll-mt-16">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
@@ -224,7 +228,7 @@ export default function App() {
                   </a>
                 </div>
 
-                <p className="mt-6 text-xs text-[#6E6D68]">
+                <p className="mt-6 text-xs text-[#52524E]">
                   Facilitamos sua consulta
                 </p>
               </ScrollReveal>
@@ -239,11 +243,11 @@ export default function App() {
           </div>
         </section>
 
-        {/* 3. Localização das Lojas */}
-        <section id="localizacao" className="py-12 sm:py-16 lg:py-20 border-t border-[#E5E4DE] scroll-mt-16">
+        {/* 4. Localização das Lojas */}
+        <section id="localizacao" className="py-12 sm:py-16 lg:py-20 border-t border-[#CFD4CF] scroll-mt-16">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10">
             <ScrollReveal className="mb-8 sm:mb-10">
-              <p className="text-xs font-medium text-[#5C5B57] mb-2">
+              <p className="text-xs font-medium text-[#52524E] mb-2">
                 Nossas unidades · Timon – MA
               </p>
               <h2 className="font-serif text-3xl lg:text-4xl font-medium tracking-tight text-[#141413]">
@@ -258,7 +262,7 @@ export default function App() {
                     href={store.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group h-full bg-white border border-[#E5E4DE] hover:border-[#1A332C] rounded-sm p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-5 sm:gap-6 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+                    className="group h-full bg-[linear-gradient(145deg,rgba(250,249,245,0.82)_0%,rgba(229,233,228,0.72)_100%)] backdrop-blur-sm border border-[#C5CAC4] hover:border-[#1A332C] rounded-sm p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-5 sm:gap-6 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
                   >
                     <div className="flex items-start justify-between gap-3 sm:gap-4">
                       <div className="flex items-start gap-3 sm:gap-3.5 min-w-0 flex-1">
@@ -294,7 +298,7 @@ export default function App() {
                       </span>
                     </div>
 
-                    <p className="pt-4 border-t border-[#F0EEE8] text-sm text-[#454440]">
+                    <p className="pt-4 border-t border-[#D2D6D0] text-sm text-[#454440]">
                       {store.address}
                     </p>
                   </a>
@@ -306,18 +310,18 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-[#E5E4DE] bg-[#F3F2EE]">
+      <footer className="border-t border-[#C4C9C4] bg-[#C9D0CA]/35">
         <ScrollReveal className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
           <div>
             <a href="#" aria-label="Oculare — Início" className="inline-block">
               <BrandLogo size="footer" />
             </a>
-            <p className="mt-2 text-xs text-[#5C5B57]">
+            <p className="mt-2 text-xs text-[#4B4B47]">
               Ótica Oculare · Cocais Shopping e Parque Alvorada — Timon, MA
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6E6D68]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#52524E]">
             <span>© 2026 Oculare. Todos os direitos reservados.</span>
           </div>
         </ScrollReveal>

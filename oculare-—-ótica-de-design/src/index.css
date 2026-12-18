@@ -9,7 +9,7 @@
   html {
     font-family: var(--font-sans);
     color: #141413;
-    background-color: #F8F8F6;
+    background-color: #EAEBE6;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     overflow-x: clip;
@@ -24,11 +24,68 @@
   }
 }
 
+@keyframes oculare-kenburns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.065) translate3d(0, -1%, 0);
+  }
+}
+
+@keyframes oculare-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oculare-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-oculare-kenburns {
+  animation: oculare-kenburns 6.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.animate-oculare-fade-up {
+  animation: oculare-fade-up 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+.animate-oculare-progress {
+  animation: oculare-progress 5.8s linear forwards;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.oculare-showcase-stage[data-paused="true"] .animate-oculare-kenburns,
+.oculare-showcase-stage[data-paused="true"] .animate-oculare-progress {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .animate-oculare-kenburns,
+  .animate-oculare-fade-up,
+  .animate-oculare-progress {
+    animation: none !important;
+    transform: none !important;
   }
 }

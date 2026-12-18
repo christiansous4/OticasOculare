@@ -7,7 +7,7 @@ export const DIRTY_DOZEN_SECURITY_CASES = [
   '5. Create consultationRequest skipping status="novo" must be denied',
   '6. Create consultationRequest with forged client createdAt must be denied',
   '7. Create consultationRequest with >100 char name or >128 char ID must be denied',
-  '8. Create consultationRequest with invalid interest outside enum must be denied',
+  '8. Create consultationRequest with empty (<2) or >100 char interest must be denied',
   '9. Non-admin update or delete on /consultationRequests/{id} must be denied',
   '10. Admin update modifying immutable phone or createdAt must be denied',
   '11. Non-owner staff admin creating or deleting /admins/{email} must be denied',

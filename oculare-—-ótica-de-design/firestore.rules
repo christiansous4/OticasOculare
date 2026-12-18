@@ -81,13 +81,8 @@ service cloud.firestore {
         data.phone.size() <= 20 &&
         data.phone.matches('^[0-9()+\\-\\s]{10,20}$') &&
         data.interest is string &&
-        data.interest.size() <= 60 &&
-        data.interest in [
-          'Óculos de Grau + Lentes',
-          'Óculos Solar',
-          'Lentes de Prescrição',
-          'Consultoria de Visagismo'
-        ] &&
+        data.interest.size() >= 2 &&
+        data.interest.size() <= 100 &&
         (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
         (!('internalNote' in data) || (data.internalNote is string && data.internalNote.size() <= 500)) &&
         data.status is string &&

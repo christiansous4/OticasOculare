@@ -20,14 +20,9 @@
         },
         "interest": {
           "type": "string",
-          "enum": [
-            "Óculos de Grau + Lentes",
-            "Óculos Solar",
-            "Lentes de Prescrição",
-            "Consultoria de Visagismo"
-          ],
-          "maxLength": 60,
-          "description": "Interesse principal selecionado no formulário."
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Interesse principal selecionado ou personalizado informado pelo cliente."
         },
         "notes": {
           "type": "string",

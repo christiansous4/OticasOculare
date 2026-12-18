@@ -9,19 +9,13 @@ export function WhatsAppIcon({ className = 'w-6 h-6', onDark = false }: IconProp
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex items-center justify-center overflow-hidden shrink-0 ${
-        onDark ? '' : 'bg-[#F8F8F6]'
-      } ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 ${className}`}
     >
       <img
         src={WHATSAPP_ICON}
         alt=""
         referrerPolicy="no-referrer"
-        className={`w-full h-full object-cover object-[50%_46%] scale-[1.75] ${
-          onDark
-            ? 'contrast-125 invert hue-rotate-180 mix-blend-screen'
-            : 'mix-blend-multiply'
-        }`}
+        className={`w-full h-full object-contain ${onDark ? 'brightness-0 invert' : ''}`}
       />
     </span>
   );
@@ -31,13 +25,13 @@ export function InstagramIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex items-center justify-center overflow-hidden shrink-0 bg-[#F8F8F6] ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 ${className}`}
     >
       <img
         src={INSTAGRAM_ICON}
         alt=""
         referrerPolicy="no-referrer"
-        className="w-full h-full object-contain scale-[1.28] mix-blend-multiply"
+        className="w-full h-full object-contain"
       />
     </span>
   );

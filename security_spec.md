@@ -15,7 +15,7 @@
 5. Visitor `create` on `/consultationRequests/{id}` skipping initial state (`status: "concluido"`).
 6. Visitor `create` on `/consultationRequests/{id}` with forged client `createdAt` != `request.time`.
 7. Visitor `create` on `/consultationRequests/{id}` with 10KB junk `name` or `requestId` (Resource/DoW poisoning).
-8. Visitor `create` on `/consultationRequests/{id}` with invalid `interest` value outside allowlist.
+8. Visitor `create` on `/consultationRequests/{id}` with empty or >100 char `interest` value.
 9. Non-admin `update` or `delete` on `/consultationRequests/{id}`.
 10. Admin `update` on `/consultationRequests/{id}` attempting to alter immutable `phone` or `createdAt`.
 11. Staff admin (non-owner) attempting `create` or `delete` in `/admins/{adminEmail}` (privilege escalation).

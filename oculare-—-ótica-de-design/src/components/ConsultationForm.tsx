@@ -8,15 +8,26 @@ interface FormState {
   name: string;
   phone: string;
   interest: string;
+  customInterest: string;
   notes: string;
 }
+
+const CUSTOM_INTEREST_OPTION = 'Personalizado';
 
 const INITIAL_FORM: FormState = {
   name: '',
   phone: '',
   interest: CHANNEL_TOPICS[0].label,
+  customInterest: '',
   notes: '',
 };
+
+function resolveInterest(data: FormState): string {
+  if (data.interest === CUSTOM_INTEREST_OPTION) {
+    return data.customInterest.trim().slice(0, 100);
+  }
+  return data.interest;
+}
 
 function buildPersonalizedMessage(data: FormState): string {
   const lines = [
@@ -24,7 +35,7 @@ function buildPersonalizedMessage(data: FormState): string {
     '',
     `• Nome: ${data.name.trim()}`,
     `• WhatsApp: ${data.phone.trim()}`,
-    `• Interesse: ${data.interest}`,
+    `• Interesse: ${resolveInterest(data)}`,
   ];
 
   const cleanNotes = data.notes.trim();
@@ -84,7 +95,11 @@ function validateBrazilPhone(digits: string): string | null {
 
 export function ConsultationForm() {
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
-  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
+  const [errors, setErrors] = useState<{
+    name?: string;
+    phone?: string;
+    customInterest?: string;
+  }>({});
   const [submitted, setSubmitted] = useState<{
     data: FormState;
     message: string;
@@ -94,24 +109,35 @@ export function ConsultationForm() {
 
   const digitsOnly = extractBrazilDigits(form.phone);
   const phoneError = validateBrazilPhone(digitsOnly);
-  const isFormReady = form.name.trim().length >= 2 && phoneError === null;
+  const isCustomInterest = form.interest === CUSTOM_INTEREST_OPTION;
+  const resolvedInterest = resolveInterest(form);
+  const customInterestError =
+    isCustomInterest && resolvedInterest.length < 2
+      ? 'Escreva qual é o seu interesse para continuarmos.'
+      : null;
+  const isFormReady =
+    form.name.trim().length >= 2 && phoneError === null && customInterestError === null;
   const currentMessage = buildPersonalizedMessage(form);
   const currentWhatsAppUrl = buildWhatsAppUrl(currentMessage);
 
   const validate = (): boolean => {
-    const nextErrors: { name?: string; phone?: string } = {};
+    const nextErrors: { name?: string; phone?: string; customInterest?: string } = {};
     if (form.name.trim().length < 2) {
       nextErrors.name = 'Informe seu nome completo para prepararmos o atendimento.';
     }
     if (phoneError) {
       nextErrors.phone = phoneError;
     }
+    if (customInterestError) {
+      nextErrors.customInterest = customInterestError;
+    }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
 
   const persistLeadInBackground = (data: FormState) => {
-    const signature = `${data.name.trim()}|${data.phone.trim()}|${data.interest}|${data.notes.trim()}`;
+    const interestToSave = resolveInterest(data);
+    const signature = `${data.name.trim()}|${data.phone.trim()}|${interestToSave}|${data.notes.trim()}`;
     if (lastSavedSignatureRef.current === signature) {
       return;
     }
@@ -120,7 +146,7 @@ export function ConsultationForm() {
     void saveConsultationRequest({
       name: data.name,
       phone: data.phone,
-      interest: data.interest,
+      interest: interestToSave,
       notes: data.notes,
     }).catch(() => {
       lastSavedSignatureRef.current = null;
@@ -155,7 +181,7 @@ export function ConsultationForm() {
 
   if (submitted) {
     return (
-      <div className="bg-white border border-[#E2E0D9] p-5 sm:p-8 rounded-sm">
+      <div className="bg-[linear-gradient(145deg,rgba(250,249,245,0.88)_0%,rgba(232,235,230,0.78)_100%)] backdrop-blur-sm border border-[#C5CAC4] p-5 sm:p-8 rounded-sm">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-5 h-5 text-[#1A332C] shrink-0 mt-0.5" aria-hidden="true" />
           <div className="min-w-0">
@@ -206,7 +232,7 @@ export function ConsultationForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="bg-white border border-[#E2E0D9] p-5 sm:p-8 rounded-sm space-y-5"
+      className="bg-[linear-gradient(145deg,rgba(250,249,245,0.88)_0%,rgba(232,235,230,0.78)_100%)] backdrop-blur-sm border border-[#C5CAC4] p-5 sm:p-8 rounded-sm space-y-5"
     >
       <div>
         <h3 className="font-serif text-2xl font-semibold text-[#141413]">
@@ -284,7 +310,13 @@ export function ConsultationForm() {
             <select
               id="oculare-interest"
               value={form.interest}
-              onChange={(e) => setForm((prev) => ({ ...prev, interest: e.target.value }))}
+              onChange={(e) => {
+                const nextInterest = e.target.value;
+                setForm((prev) => ({ ...prev, interest: nextInterest }));
+                if (nextInterest !== CUSTOM_INTEREST_OPTION && errors.customInterest) {
+                  setErrors((prev) => ({ ...prev, customInterest: undefined }));
+                }
+              }}
               className="w-full min-h-[44px] appearance-none pl-3.5 pr-9 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border border-[#DCDAD2] rounded-sm text-[#141413] focus:outline-none focus:border-[#1A332C] transition-colors"
             >
               {CHANNEL_TOPICS.map((topic) => (
@@ -292,6 +324,7 @@ export function ConsultationForm() {
                   {topic.label}
                 </option>
               ))}
+              <option value={CUSTOM_INTEREST_OPTION}>Personalizado</option>
             </select>
             <ChevronDown
               className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5C5B57]"
@@ -300,6 +333,40 @@ export function ConsultationForm() {
           </div>
         </div>
       </div>
+
+      {isCustomInterest && (
+        <div>
+          <label
+            htmlFor="oculare-custom-interest"
+            className="block text-xs font-medium text-[#141413] mb-1.5"
+          >
+            Escreva seu interesse personalizado
+          </label>
+          <input
+            id="oculare-custom-interest"
+            type="text"
+            maxLength={100}
+            autoFocus
+            value={form.customInterest}
+            onChange={(e) => {
+              setForm((prev) => ({ ...prev, customInterest: e.target.value }));
+              if (errors.customInterest) {
+                setErrors((prev) => ({ ...prev, customInterest: undefined }));
+              }
+            }}
+            placeholder="Ex.: Troca de plaquetas, armação infantil, lente multifocal..."
+            className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C] transition-colors ${
+              errors.customInterest ? 'border-[#991B1B]' : 'border-[#DCDAD2]'
+            }`}
+          />
+          {errors.customInterest && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#991B1B]" role="alert">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.customInterest}</span>
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
         <label htmlFor="oculare-notes" className="block text-xs font-medium text-[#141413] mb-1.5">

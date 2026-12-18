@@ -419,7 +419,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
     }
 
     if (code === 'auth/popup-blocked' || message.includes('popup-blocked')) {
-      return 'O navegador bloqueou a janela de login do Google. Libere os pop-ups na barra de endereço para este site (ou abra no Chrome/Safari fora do WhatsApp/Instagram) e clique novamente.';
+      return 'O navegador ou uma extensão bloqueou a janela de login do Google. Libere os pop-ups (ou pause bloqueadores neste site) e tente novamente.';
     }
 
     if (code === 'auth/operation-not-allowed' || message.includes('operation-not-allowed')) {

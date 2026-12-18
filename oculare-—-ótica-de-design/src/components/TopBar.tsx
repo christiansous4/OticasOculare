@@ -4,6 +4,7 @@ import { BrandLogo } from './BrandLogo';
 
 const NAV_ITEMS = [
   { label: 'Início', href: '#' },
+  { label: 'Armações', href: '#armacoes' },
   { label: 'Canais e Consultoria', href: '#contato' },
   { label: 'Localização', href: '#localizacao' },
 ] as const;
@@ -12,7 +13,7 @@ export function TopBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-sm border-b border-[#E5E4DE]">
+    <header className="sticky top-0 z-40 bg-[#FAF9F5]/80 backdrop-blur-md border-b border-[#DCDAD2]">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4 sm:gap-8">
         <a
           href="#"
@@ -50,7 +51,7 @@ export function TopBar() {
 
       {/* Mobile navigation drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E5E4DE] bg-[#F8F8F6] px-5 sm:px-6 py-4">
+        <div className="md:hidden border-t border-[#DCDAD2] bg-[#F4F3EE]/95 backdrop-blur-md px-5 sm:px-6 py-4">
           <nav aria-label="Navegação móvel" className="flex flex-col">
             {NAV_ITEMS.map((item) => (
               <a

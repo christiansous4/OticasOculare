@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { CSSProperties, useState } from 'react';
 import { Glasses } from 'lucide-react';
 
 interface ResilientImageProps {
   src: string;
   alt: string;
   className?: string;
+  style?: CSSProperties;
   fallbackTitle?: string;
   priority?: boolean;
 }
@@ -13,6 +14,7 @@ export function ResilientImage({
   src,
   alt,
   className = '',
+  style,
   fallbackTitle = 'Oculare',
   priority = false,
 }: ResilientImageProps) {
@@ -39,6 +41,7 @@ export function ResilientImage({
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       onError={() => setHasError(true)}
+      style={style}
       className={className}
     />
   );

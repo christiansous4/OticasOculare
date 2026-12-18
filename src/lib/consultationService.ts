@@ -14,7 +14,6 @@ import {
   Timestamp,
   updateDoc,
 } from 'firebase/firestore';
-import { CHANNEL_TOPICS } from '../data/oculareData';
 import { auth, db } from './firebase';
 
 export const OWNER_ADMIN_EMAIL = 'christiankawan192@gmail.com';
@@ -24,12 +23,11 @@ const MIN_NAME_LENGTH = 2;
 const MAX_PHONE_LENGTH = 20;
 const MIN_PHONE_LENGTH = 10;
 const PHONE_PATTERN = /^[0-9()+\-\s]{10,20}$/;
-const MAX_INTEREST_LENGTH = 60;
+const MAX_INTEREST_LENGTH = 100;
+const MIN_INTEREST_LENGTH = 2;
 const MAX_NOTES_LENGTH = 500;
 const MAX_EMAIL_LENGTH = 128;
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-const ALLOWED_INTERESTS = new Set<string>(CHANNEL_TOPICS.map((topic) => topic.label));
 
 export enum OperationType {
   CREATE = 'create',
@@ -125,9 +123,7 @@ export function isOwnerEmail(email: string | null | undefined): boolean {
 export async function saveConsultationRequest(input: NewConsultationInput): Promise<string> {
   const cleanName = input.name.trim().slice(0, MAX_NAME_LENGTH);
   const cleanPhone = input.phone.trim().slice(0, MAX_PHONE_LENGTH);
-  const cleanInterest = (
-    ALLOWED_INTERESTS.has(input.interest) ? input.interest : CHANNEL_TOPICS[0].label
-  ).slice(0, MAX_INTEREST_LENGTH);
+  const cleanInterest = input.interest.trim().slice(0, MAX_INTEREST_LENGTH);
   const cleanNotes = (input.notes ?? '').trim().slice(0, MAX_NOTES_LENGTH);
 
   if (cleanName.length < MIN_NAME_LENGTH) {
@@ -135,6 +131,9 @@ export async function saveConsultationRequest(input: NewConsultationInput): Prom
   }
   if (cleanPhone.length < MIN_PHONE_LENGTH || !PHONE_PATTERN.test(cleanPhone)) {
     throw new Error('Telefone inválido para registro.');
+  }
+  if (cleanInterest.length < MIN_INTEREST_LENGTH) {
+    throw new Error('Interesse inválido para registro.');
   }
 
   const payload: Record<string, unknown> = {
