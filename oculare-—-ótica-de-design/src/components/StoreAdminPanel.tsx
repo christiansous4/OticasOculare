@@ -292,8 +292,6 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   const [checkingAdmin, setCheckingAdmin] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [popupBlocked, setPopupBlocked] = useState(false);
-  const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
 
   const [requests, setRequests] = useState<ConsultationRequestItem[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
@@ -313,13 +311,21 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
 
   useEffect(() => {
     void getRedirectResult(auth).catch((error) => {
-      console.error('Erro ao retornar do login com Google:', error);
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code ?? '')
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = window.location.hostname;
+        setAuthError(
+          `Domínio não autorizado no Firebase (${host}). Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      }
     });
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
       setAuthError(null);
-      setPopupBlocked(false);
     });
     return unsubscribe;
   }, []);
@@ -410,9 +416,42 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
     });
   }, [requests, statusFilter, searchTerm]);
 
+  const formatAuthError = (error: unknown): string | null => {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code?: unknown }).code ?? '')
+        : '';
+    const message = error instanceof Error ? error.message : String(error);
+
+    if (code === 'auth/popup-closed-by-user' || message.includes('popup-closed-by-user')) {
+      return null;
+    }
+
+    if (code === 'auth/unauthorized-domain' || message.includes('unauthorized-domain')) {
+      const host = window.location.hostname;
+      return `Domínio não autorizado no Firebase (${host}). Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`;
+    }
+
+    if (code === 'auth/popup-blocked' || message.includes('popup-blocked')) {
+      return 'O navegador bloqueou a janela de login do Google. Libere os pop-ups para este site e tente novamente.';
+    }
+
+    if (code === 'auth/operation-not-allowed' || message.includes('operation-not-allowed')) {
+      return 'O login com Google não está ativado no Firebase Console (Authentication → Sign-in method → Google).';
+    }
+
+    if (code === 'auth/network-request-failed' || message.includes('network-request-failed')) {
+      return 'Falha de conexão ao tentar entrar com o Google. Verifique sua internet e tente novamente.';
+    }
+
+    console.error('Erro no login com Google:', error);
+    return code
+      ? `Não foi possível concluir o login com o Google (${code}). Tente novamente.`
+      : 'Não foi possível concluir o login com o Google. Tente novamente.';
+  };
+
   const handleGoogleSignIn = async () => {
     setAuthError(null);
-    setPopupBlocked(false);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
@@ -421,64 +460,21 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
           ? String((error as { code?: unknown }).code ?? '')
           : '';
       const message = error instanceof Error ? error.message : String(error);
+      const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
 
-      if (code === 'auth/popup-closed-by-user' || message.includes('popup-closed-by-user')) {
-        return;
+      if ((code === 'auth/popup-blocked' || message.includes('popup-blocked')) && !isInIframe) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectError) {
+          const formattedRedirect = formatAuthError(redirectError);
+          if (formattedRedirect) setAuthError(formattedRedirect);
+          return;
+        }
       }
 
-      if (code === 'auth/unauthorized-domain' || message.includes('unauthorized-domain')) {
-        const host = window.location.hostname;
-        setAuthError(
-          `Este domínio (${host}) não está autorizado no Firebase Authentication. Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`
-        );
-        return;
-      }
-
-      if (code === 'auth/popup-blocked' || message.includes('popup-blocked')) {
-        setPopupBlocked(true);
-        setAuthError(
-          isInIframe
-            ? 'O navegador bloqueou a janela de login dentro desta prévia. Abra o painel em uma nova aba ou libere os pop-ups deste site.'
-            : 'O navegador bloqueou a janela de login do Google. Libere os pop-ups ou entre usando o botão alternativo abaixo.'
-        );
-        return;
-      }
-
-      if (code === 'auth/operation-not-allowed' || message.includes('operation-not-allowed')) {
-        setAuthError(
-          'O login com Google não está ativado no Firebase Console (Authentication → Sign-in method → Google).'
-        );
-        return;
-      }
-
-      if (code === 'auth/network-request-failed' || message.includes('network-request-failed')) {
-        setAuthError('Falha de conexão ao tentar entrar com o Google. Verifique sua internet e tente novamente.');
-        return;
-      }
-
-      console.error('Erro no login com Google:', error);
-      setAuthError(
-        code
-          ? `Não foi possível concluir o login com o Google (${code}). Tente novamente.`
-          : 'Não foi possível concluir o login com o Google. Tente novamente.'
-      );
-    }
-  };
-
-  const handleRedirectSignIn = async () => {
-    setAuthError(null);
-    try {
-      await signInWithRedirect(auth, googleProvider);
-    } catch (error) {
-      const code =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? String((error as { code?: unknown }).code ?? '')
-          : '';
-      setAuthError(
-        code
-          ? `Não foi possível iniciar o redirecionamento (${code}).`
-          : 'Não foi possível iniciar o redirecionamento com o Google.'
-      );
+      const formatted = formatAuthError(error);
+      if (formatted) setAuthError(formatted);
     }
   };
 
@@ -560,31 +556,9 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
               </p>
             </div>
             {authError && (
-              <div className="space-y-3" role="alert">
-                <p className="text-xs text-[#991B1B] leading-relaxed">{authError}</p>
-                {popupBlocked && isInIframe && (
-                  <a
-                    href={window.location.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 text-sm font-medium text-[#1A332C] bg-[#F2F6F4] hover:bg-[#E4ECE8] border border-[#1A332C]/30 rounded-sm transition-colors"
-                  >
-                    <span>Abrir painel em nova aba</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </a>
-                )}
-                {popupBlocked && !isInIframe && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleRedirectSignIn();
-                    }}
-                    className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium text-[#1A332C] bg-[#F2F6F4] hover:bg-[#E4ECE8] border border-[#1A332C]/30 rounded-sm transition-colors"
-                  >
-                    Entrar sem pop-up (redirecionamento)
-                  </button>
-                )}
-              </div>
+              <p className="text-xs text-[#991B1B] leading-relaxed" role="alert">
+                {authError}
+              </p>
             )}
             <button
               type="button"
