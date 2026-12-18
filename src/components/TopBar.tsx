@@ -13,7 +13,7 @@ export function TopBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF9F5]/80 backdrop-blur-md border-b border-[#DCDAD2]">
+    <header className="sticky top-0 z-40 bg-[#FCF9F2]/75 backdrop-blur-md border-b border-[#E3D7C3]/80">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4 sm:gap-8">
         <a
           href="#"
@@ -25,7 +25,7 @@ export function TopBar() {
 
         <nav
           aria-label="Navegação principal"
-          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#4B4B47]"
+          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#4B463F]"
         >
           {NAV_ITEMS.map((item) => (
             <a
@@ -43,7 +43,7 @@ export function TopBar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
-          className="md:hidden inline-flex items-center justify-center w-11 h-11 text-[#141413] hover:bg-[#EFECE6] rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#1A332C]"
+          className="md:hidden inline-flex items-center justify-center w-11 h-11 text-[#141413] hover:bg-[#EFE6D5] rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#1A332C]"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -51,14 +51,14 @@ export function TopBar() {
 
       {/* Mobile navigation drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#DCDAD2] bg-[#F4F3EE]/95 backdrop-blur-md px-5 sm:px-6 py-4">
+        <div className="md:hidden border-t border-[#E3D7C3] bg-[#FBF7EE]/95 backdrop-blur-md px-5 sm:px-6 py-4">
           <nav aria-label="Navegação móvel" className="flex flex-col">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="min-h-[44px] flex items-center py-2.5 text-base font-medium text-[#141413] border-b border-[#EAE8E2] last:border-b-0"
+                className="min-h-[44px] flex items-center py-2.5 text-base font-medium text-[#141413] border-b border-[#E8DEC9] last:border-b-0"
               >
                 {item.label}
               </a>

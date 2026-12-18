@@ -43,7 +43,7 @@ export function FrameShowcase() {
   return (
     <section
       id="armacoes"
-      className="py-12 sm:py-16 lg:py-24 bg-white/25 border-b border-[#D2D6D1] scroll-mt-16"
+      className="py-12 sm:py-16 lg:py-24 bg-[radial-gradient(ellipse_at_top_right,_#FAF4E8_0%,_transparent_56%),linear-gradient(160deg,_#F0E5D3_0%,_#E6D7C0_52%,_#D9C7AC_100%)] border-b border-[#CFC0A7] scroll-mt-16"
     >
       <div
         className="oculare-showcase-stage max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10"
@@ -54,7 +54,7 @@ export function FrameShowcase() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
           {/* Featured Editorial Stage */}
           <ScrollReveal className="lg:col-span-5">
-            <div className="relative aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[580px] w-full overflow-hidden rounded-sm bg-[#EAE7E0] border border-[#E5E4DE]">
+            <div className="relative aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[580px] w-full overflow-hidden rounded-sm bg-[#E6D9C4]/50 border border-white/60 shadow-[0_12px_36px_rgba(68,53,34,0.08)]">
               {EYEWEAR_SHOWCASE.map((item, index) => {
                 const isActive = index === activeIndex;
                 return (
@@ -105,13 +105,13 @@ export function FrameShowcase() {
                 <p className="text-xs font-medium tracking-wide text-[#1A332C]">
                   Vitrine Oculare · Seleção da loja
                 </p>
-                <span className="text-xs font-medium tabular-nums text-[#5C5B57]">
+                <span className="text-xs font-medium tabular-nums text-[#4F4A42]">
                   {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
                 </span>
               </div>
 
               <div key={activeItem.id} className="mt-5 sm:mt-6 animate-oculare-fade-up">
-                <div className="flex items-center gap-2 text-xs font-medium text-[#5C5B57]">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#4F4A42]">
                   <span>{activeItem.brand}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeItem.category}</span>
@@ -121,7 +121,7 @@ export function FrameShowcase() {
                   {activeItem.title}
                 </h2>
 
-                <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-relaxed text-[#454440] max-w-xl">
+                <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-relaxed text-[#3F3B34] max-w-xl">
                   {activeItem.description}
                 </p>
               </div>
@@ -131,7 +131,7 @@ export function FrameShowcase() {
                   href={buildModelWhatsappUrl(activeItem)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-[#1A332C] hover:bg-[#132620] text-[#F8F8F6] text-sm font-medium rounded-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-[#1A332C] hover:bg-[#132620] text-[#FAF6EE] text-sm font-medium rounded-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
                 >
                   <span>Consultar este modelo</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function FrameShowcase() {
                     type="button"
                     onClick={handlePrev}
                     aria-label="Armação anterior"
-                    className="inline-flex items-center justify-center w-10 h-10 bg-white border border-[#E5E4DE] hover:border-[#1A332C] text-[#141413] rounded-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+                    className="inline-flex items-center justify-center w-10 h-10 bg-[#FCF9F2]/60 hover:bg-[#FCF9F2]/85 backdrop-blur-md border border-[#C9B99F]/70 hover:border-[#1A332C] text-[#141413] rounded-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
                   >
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -151,7 +151,7 @@ export function FrameShowcase() {
                     type="button"
                     onClick={handleNext}
                     aria-label="Próxima armação"
-                    className="inline-flex items-center justify-center w-10 h-10 bg-white border border-[#E5E4DE] hover:border-[#1A332C] text-[#141413] rounded-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+                    className="inline-flex items-center justify-center w-10 h-10 bg-[#FCF9F2]/60 hover:bg-[#FCF9F2]/85 backdrop-blur-md border border-[#C9B99F]/70 hover:border-[#1A332C] text-[#141413] rounded-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
                   >
                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -160,8 +160,8 @@ export function FrameShowcase() {
             </div>
 
             {/* 6-Frame Curated Selector Grid */}
-            <div className="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t border-[#E5E4DE]">
-              <p className="text-xs font-medium text-[#5C5B57] mb-3.5">
+            <div className="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t border-[#C9B99F]/60">
+              <p className="text-xs font-medium text-[#4F4A42] mb-3.5">
                 Modelos em destaque · toque para visualizar
               </p>
 
@@ -178,10 +178,10 @@ export function FrameShowcase() {
                       className="group/thumb text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
                     >
                       <div
-                        className={`relative aspect-[4/3] sm:aspect-[5/4] w-full overflow-hidden rounded-sm bg-[#EAE7E0] transition-all duration-300 ${
+                        className={`relative aspect-[4/3] sm:aspect-[5/4] w-full overflow-hidden rounded-sm bg-[#EFE6D5]/60 transition-all duration-300 ${
                           isActive
-                            ? 'border border-[#1A332C] ring-1 ring-[#1A332C]/20 opacity-100'
-                            : 'border border-[#E5E4DE] opacity-70 group-hover/thumb:opacity-100 group-hover/thumb:border-[#B6B4AC]'
+                            ? 'border border-[#1A332C] ring-1 ring-[#1A332C]/25 opacity-100'
+                            : 'border border-white/60 opacity-80 group-hover/thumb:opacity-100 group-hover/thumb:border-[#A8977D]'
                         }`}
                       >
                         <ResilientImage
@@ -199,7 +199,7 @@ export function FrameShowcase() {
                         className={`mt-1.5 text-[11px] sm:text-xs font-medium truncate transition-colors duration-150 ${
                           isActive
                             ? 'text-[#141413]'
-                            : 'text-[#5C5B57] group-hover/thumb:text-[#141413]'
+                            : 'text-[#4F4A42] group-hover/thumb:text-[#141413]'
                         }`}
                       >
                         {item.brand}

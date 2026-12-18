@@ -181,14 +181,14 @@ export function ConsultationForm() {
 
   if (submitted) {
     return (
-      <div className="bg-[linear-gradient(145deg,rgba(250,249,245,0.88)_0%,rgba(232,235,230,0.78)_100%)] backdrop-blur-sm border border-[#C5CAC4] p-5 sm:p-8 rounded-sm">
+      <div className="bg-[linear-gradient(145deg,rgba(255,252,246,0.66)_0%,rgba(241,231,215,0.44)_100%)] backdrop-blur-md border border-white/70 ring-1 ring-[#C9B99F]/35 shadow-[0_12px_40px_rgba(68,53,34,0.07)] p-5 sm:p-8 rounded-sm">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-5 h-5 text-[#1A332C] shrink-0 mt-0.5" aria-hidden="true" />
           <div className="min-w-0">
             <h3 className="font-serif text-2xl font-semibold text-[#141413]">
               Atendimento pronto no WhatsApp
             </h3>
-            <p className="mt-2 text-sm text-[#4B4B47] leading-relaxed">
+            <p className="mt-2 text-sm text-[#4B463F] leading-relaxed">
               Preparamos sua mensagem,{' '}
               <strong className="font-medium text-[#141413]">{submitted.data.name}</strong>. Basta
               tocar em <strong className="font-medium text-[#141413]">Enviar</strong> na conversa
@@ -197,11 +197,11 @@ export function ConsultationForm() {
           </div>
         </div>
 
-        <pre className="mt-5 p-4 bg-[#F8F8F6] border border-[#E5E4DE] rounded-sm text-xs leading-relaxed text-[#363532] whitespace-pre-wrap break-words font-sans">
+        <pre className="mt-5 p-4 bg-[#FFFDF9]/70 border border-[#D6C8B2] rounded-sm text-xs leading-relaxed text-[#36332D] whitespace-pre-wrap break-words font-sans">
           {submitted.message}
         </pre>
 
-        <div className="mt-6 pt-5 border-t border-[#EAE8E2] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+        <div className="mt-6 pt-5 border-t border-[#DFD2BC] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
           <a
             href={submitted.url}
             target="_blank"
@@ -219,7 +219,7 @@ export function ConsultationForm() {
               setSubmitted(null);
               setErrors({});
             }}
-            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 text-sm font-medium text-[#141413] border border-[#D4D1C8] hover:border-[#141413] rounded-sm transition-colors text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 text-sm font-medium text-[#141413] border border-[#C9B99F] hover:border-[#141413] rounded-sm transition-colors text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
           >
             Editar dados
           </button>
@@ -232,13 +232,13 @@ export function ConsultationForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="bg-[linear-gradient(145deg,rgba(250,249,245,0.88)_0%,rgba(232,235,230,0.78)_100%)] backdrop-blur-sm border border-[#C5CAC4] p-5 sm:p-8 rounded-sm space-y-5"
+      className="bg-[linear-gradient(145deg,rgba(255,252,246,0.64)_0%,rgba(241,231,215,0.44)_100%)] backdrop-blur-md border border-white/70 ring-1 ring-[#C9B99F]/35 shadow-[0_12px_40px_rgba(68,53,34,0.07)] p-5 sm:p-8 rounded-sm space-y-5"
     >
       <div>
         <h3 className="font-serif text-2xl font-semibold text-[#141413]">
           Solicitar atendimento personalizado
         </h3>
-        <p className="mt-1.5 text-sm text-[#5C5B57]">
+        <p className="mt-1.5 text-sm text-[#4F4A42]">
           Preencha seus dados para iniciar o atendimento direto no WhatsApp com sua solicitação
           pronta.
         </p>
@@ -258,8 +258,8 @@ export function ConsultationForm() {
             if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
           }}
           placeholder="Ex.: Carolina Mendes"
-          className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C] transition-colors ${
-            errors.name ? 'border-[#991B1B]' : 'border-[#DCDAD2]'
+          className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF9]/75 focus:bg-[#FFFDF9]/95 border rounded-sm text-[#141413] placeholder:text-[#867E72] focus:outline-none focus:border-[#1A332C] transition-colors ${
+            errors.name ? 'border-[#991B1B]' : 'border-[#D6C8B2]'
           }`}
         />
         {errors.name && (
@@ -287,8 +287,8 @@ export function ConsultationForm() {
               if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
             }}
             placeholder="(99) 99999-9999"
-            className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border rounded-sm text-[#141413] placeholder:text-[#8E8C84] tabular-nums focus:outline-none focus:border-[#1A332C] transition-colors ${
-              errors.phone ? 'border-[#991B1B]' : 'border-[#DCDAD2]'
+            className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF9]/75 focus:bg-[#FFFDF9]/95 border rounded-sm text-[#141413] placeholder:text-[#867E72] tabular-nums focus:outline-none focus:border-[#1A332C] transition-colors ${
+              errors.phone ? 'border-[#991B1B]' : 'border-[#D6C8B2]'
             }`}
           />
           {errors.phone && (
@@ -317,7 +317,7 @@ export function ConsultationForm() {
                   setErrors((prev) => ({ ...prev, customInterest: undefined }));
                 }
               }}
-              className="w-full min-h-[44px] appearance-none pl-3.5 pr-9 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border border-[#DCDAD2] rounded-sm text-[#141413] focus:outline-none focus:border-[#1A332C] transition-colors"
+              className="w-full min-h-[44px] appearance-none pl-3.5 pr-9 py-2.5 text-base sm:text-sm bg-[#FFFDF9]/75 focus:bg-[#FFFDF9]/95 border border-[#D6C8B2] rounded-sm text-[#141413] focus:outline-none focus:border-[#1A332C] transition-colors"
             >
               {CHANNEL_TOPICS.map((topic) => (
                 <option key={topic.id} value={topic.label}>
@@ -327,7 +327,7 @@ export function ConsultationForm() {
               <option value={CUSTOM_INTEREST_OPTION}>Personalizado</option>
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5C5B57]"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#4F4A42]"
               aria-hidden="true"
             />
           </div>
@@ -355,8 +355,8 @@ export function ConsultationForm() {
               }
             }}
             placeholder="Ex.: Troca de plaquetas, armação infantil, lente multifocal..."
-            className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C] transition-colors ${
-              errors.customInterest ? 'border-[#991B1B]' : 'border-[#DCDAD2]'
+            className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF9]/75 focus:bg-[#FFFDF9]/95 border rounded-sm text-[#141413] placeholder:text-[#867E72] focus:outline-none focus:border-[#1A332C] transition-colors ${
+              errors.customInterest ? 'border-[#991B1B]' : 'border-[#D6C8B2]'
             }`}
           />
           {errors.customInterest && (
@@ -378,7 +378,7 @@ export function ConsultationForm() {
           value={form.notes}
           onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
           placeholder="Ex.: Rosto oval, procuro armação leve."
-          className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-[#F8F8F6] border border-[#DCDAD2] rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C] transition-colors resize-none"
+          className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF9]/75 focus:bg-[#FFFDF9]/95 border border-[#D6C8B2] rounded-sm text-[#141413] placeholder:text-[#867E72] focus:outline-none focus:border-[#1A332C] transition-colors resize-none"
         />
       </div>
 
