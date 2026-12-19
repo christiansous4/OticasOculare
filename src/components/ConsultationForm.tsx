@@ -181,14 +181,14 @@ export function ConsultationForm() {
 
   if (submitted) {
     return (
-      <div className="bg-[linear-gradient(145deg,rgba(255,252,246,0.66)_0%,rgba(241,231,215,0.44)_100%)] backdrop-blur-md border border-white/70 ring-1 ring-[#C9B99F]/35 shadow-[0_12px_40px_rgba(68,53,34,0.07)] p-5 sm:p-8 rounded-sm">
+      <div className="bg-[linear-gradient(145deg,rgba(255,252,246,0.66)_0%,rgba(241,231,215,0.44)_100%)] backdrop-blur-md border border-white/70 ring-1 ring-[#C9B99F]/35 shadow-[0_12px_40px_rgba(68,53,34,0.07)] p-4 sm:p-6 lg:p-7 xl:p-8 rounded-sm">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-5 h-5 text-[#1A332C] shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="min-w-0">
-            <h3 className="font-serif text-2xl font-semibold text-[#141413]">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#141413]">
               Atendimento pronto no WhatsApp
             </h3>
-            <p className="mt-2 text-sm text-[#4B463F] leading-relaxed">
+            <p className="mt-2 text-sm text-[#4B463F] leading-relaxed break-words">
               Preparamos sua mensagem,{' '}
               <strong className="font-medium text-[#141413]">{submitted.data.name}</strong>. Basta
               tocar em <strong className="font-medium text-[#141413]">Enviar</strong> na conversa
@@ -197,7 +197,7 @@ export function ConsultationForm() {
           </div>
         </div>
 
-        <pre className="mt-5 p-4 bg-[#FFFDF9]/70 border border-[#D6C8B2] rounded-sm text-xs leading-relaxed text-[#36332D] whitespace-pre-wrap break-words font-sans">
+        <pre className="mt-4 sm:mt-5 p-3.5 sm:p-4 bg-[#FFFDF9]/70 border border-[#D6C8B2] rounded-sm text-xs leading-relaxed text-[#36332D] whitespace-pre-wrap [overflow-wrap:anywhere] font-sans">
           {submitted.message}
         </pre>
 
@@ -232,13 +232,13 @@ export function ConsultationForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="bg-[linear-gradient(145deg,rgba(255,252,246,0.64)_0%,rgba(241,231,215,0.44)_100%)] backdrop-blur-md border border-white/70 ring-1 ring-[#C9B99F]/35 shadow-[0_12px_40px_rgba(68,53,34,0.07)] p-5 sm:p-8 rounded-sm space-y-5"
+      className="bg-[linear-gradient(145deg,rgba(255,252,246,0.64)_0%,rgba(241,231,215,0.44)_100%)] backdrop-blur-md border border-white/70 ring-1 ring-[#C9B99F]/35 shadow-[0_12px_40px_rgba(68,53,34,0.07)] p-4 sm:p-6 lg:p-7 xl:p-8 rounded-sm space-y-4 sm:space-y-5"
     >
       <div>
-        <h3 className="font-serif text-2xl font-semibold text-[#141413]">
+        <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#141413]">
           Solicitar atendimento personalizado
         </h3>
-        <p className="mt-1.5 text-sm text-[#4F4A42]">
+        <p className="mt-1.5 text-xs sm:text-sm text-[#4F4A42] leading-relaxed">
           Preencha seus dados para iniciar o atendimento direto no WhatsApp com sua solicitação
           pronta.
         </p>
@@ -270,8 +270,8 @@ export function ConsultationForm() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+        <div className="min-w-0">
           <label htmlFor="oculare-phone" className="block text-xs font-medium text-[#141413] mb-1.5">
             WhatsApp com DDD
           </label>
@@ -299,7 +299,7 @@ export function ConsultationForm() {
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="oculare-interest"
             className="block text-xs font-medium text-[#141413] mb-1.5"

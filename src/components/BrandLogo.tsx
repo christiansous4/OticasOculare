@@ -13,7 +13,7 @@ export function BrandLogo({ size = 'header' }: BrandLogoProps) {
       alt="Oculare"
       referrerPolicy="no-referrer"
       className={`block w-auto shrink-0 object-contain select-none ${
-        isHeader ? 'h-10 sm:h-11' : 'h-12'
+        isHeader ? 'h-9 sm:h-10 lg:h-11' : 'h-11 sm:h-12'
       }`}
     />
   );

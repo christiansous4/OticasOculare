@@ -63,7 +63,7 @@ function buildCustomerOutreachUrl(item: ConsultationRequestItem): string {
     digits = `55${digits}`;
   }
   const firstName = item.name.trim().split(/\s+/)[0] || item.name.trim();
-  const text = `Olá, ${firstName}! Somos das Óticas Oculare e estamos entrando em contato pois verificamos que você desistiu de entrar em contato conosco. Podemos ajudar você com algo?`;
+  const text = `Olá, ${firstName}! Aqui é da equipe das Óticas Oculare. Notamos que você tentou entrar em contato conosco recentemente pelo nosso site e gostaríamos de saber se ainda podemos ajudar você. Ficamos à disposição!`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
@@ -108,7 +108,7 @@ function RequestCard({
   const outreachUrl = buildCustomerOutreachUrl(item);
 
   return (
-    <article className="bg-white border border-[#E2E0D9] rounded-sm p-5 sm:p-6 space-y-4">
+    <article className="bg-white border border-[#E2E0D9] rounded-sm p-4 sm:p-5 lg:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -148,7 +148,7 @@ function RequestCard({
           href={outreachUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] rounded-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#1A332C] hover:bg-[#132620] rounded-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
         >
           <WhatsAppIcon onDark className="w-4 h-4 shrink-0" />
           <span>Chamar no WhatsApp</span>
@@ -471,7 +471,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   return (
     <div className="min-h-screen min-h-[100dvh] flex flex-col bg-[#F8F8F6] text-[#141413]">
       <header className="sticky top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-sm border-b border-[#E5E4DE]">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <button
               type="button"
@@ -507,7 +507,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-6 lg:px-10 py-10 sm:py-14">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-10 lg:py-12">
         {!authReady || checkingAdmin ? (
           <div className="min-h-[320px] flex flex-col items-center justify-center gap-3 text-sm text-[#5C5B57]">
             <Loader2 className="w-6 h-6 animate-spin text-[#1A332C]" aria-hidden="true" />
@@ -588,22 +588,22 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 sm:gap-6 border border-[#E2E0D9] bg-white rounded-sm px-5 py-3.5 shrink-0 tabular-nums">
+              <div className="grid grid-cols-3 gap-3 sm:gap-6 border border-[#E2E0D9] bg-white rounded-sm px-3.5 sm:px-5 py-3 sm:py-3.5 w-full lg:w-auto shrink-0 tabular-nums">
                 <div>
                   <div className="text-[11px] text-[#5C5B57]">Novos</div>
-                  <div className="font-serif text-2xl font-medium text-[#1A332C]">
+                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#1A332C]">
                     {counts.novo}
                   </div>
                 </div>
                 <div>
                   <div className="text-[11px] text-[#5C5B57]">Em contato</div>
-                  <div className="font-serif text-2xl font-medium text-[#141413]">
+                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#141413]">
                     {counts.em_atendimento}
                   </div>
                 </div>
                 <div>
                   <div className="text-[11px] text-[#5C5B57]">Concluídos</div>
-                  <div className="font-serif text-2xl font-medium text-[#6E6D68]">
+                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#6E6D68]">
                     {counts.concluido}
                   </div>
                 </div>
@@ -611,7 +611,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
             </div>
 
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-5 border-b border-[#E5E4DE] md:border-b-0 pb-2 md:pb-0">
+              <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto flex-nowrap border-b border-[#E5E4DE] md:border-b-0 pb-2 md:pb-0 -mx-1 px-1">
                 {(
                   [
                     { key: 'todos', label: `Todos (${counts.todos})` },
@@ -722,7 +722,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
                       {teamMembers.map((member) => (
                         <li
                           key={member.email}
-                          className="py-3 flex items-center justify-between gap-4 text-sm"
+                          className="py-3 flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-2 min-[420px]:gap-4 text-sm"
                         >
                           <span className="text-[#141413] break-all">{member.email}</span>
                           <button

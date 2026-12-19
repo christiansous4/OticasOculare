@@ -43,18 +43,18 @@ export function FrameShowcase() {
   return (
     <section
       id="armacoes"
-      className="py-12 sm:py-16 lg:py-24 bg-[radial-gradient(ellipse_at_top_right,_#FAF4E8_0%,_transparent_56%),linear-gradient(160deg,_#F0E5D3_0%,_#E6D7C0_52%,_#D9C7AC_100%)] border-b border-[#CFC0A7] scroll-mt-16"
+      className="py-10 sm:py-14 lg:py-14 xl:py-20 bg-[radial-gradient(ellipse_at_top_right,_#FAF4E8_0%,_transparent_56%),linear-gradient(160deg,_#F0E5D3_0%,_#E6D7C0_52%,_#D9C7AC_100%)] border-b border-[#CFC0A7] scroll-mt-14 sm:scroll-mt-16"
     >
       <div
-        className="oculare-showcase-stage max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10"
+        className="oculare-showcase-stage max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10"
         data-paused={effectivelyPaused ? 'true' : 'false'}
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 xl:gap-14 items-stretch">
           {/* Featured Editorial Stage */}
           <ScrollReveal className="lg:col-span-5">
-            <div className="relative aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[580px] w-full overflow-hidden rounded-sm bg-[#E6D9C4]/50 border border-white/60 shadow-[0_12px_36px_rgba(68,53,34,0.08)]">
+            <div className="relative aspect-[4/3] sm:aspect-[5/4] md:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[420px] xl:min-h-[520px] lg:max-h-[72vh] w-full overflow-hidden rounded-sm bg-[#E6D9C4]/50 border border-white/60 shadow-[0_12px_36px_rgba(68,53,34,0.08)]">
               {EYEWEAR_SHOWCASE.map((item, index) => {
                 const isActive = index === activeIndex;
                 return (
@@ -99,34 +99,34 @@ export function FrameShowcase() {
           </ScrollReveal>
 
           {/* Editorial Details & Curated 6-Frame Mosaic */}
-          <ScrollReveal delayMs={80} className="lg:col-span-7 flex flex-col justify-between">
+          <ScrollReveal delayMs={80} className="lg:col-span-7 flex flex-col justify-between min-w-0">
             <div>
-              <p className="text-xs font-medium tracking-wide text-[#1A332C]">
+              <p className="text-[11px] sm:text-xs font-medium tracking-wide text-[#1A332C]">
                 Vitrine Oculare · Seleção da loja
               </p>
 
-              <div key={activeItem.id} className="mt-5 sm:mt-6 animate-oculare-fade-up">
+              <div key={activeItem.id} className="mt-3.5 sm:mt-5 lg:mt-4 xl:mt-6 animate-oculare-fade-up">
                 <div className="flex items-center gap-2 text-xs font-medium text-[#4F4A42]">
                   <span>{activeItem.brand}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeItem.category}</span>
                 </div>
 
-                <h2 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] font-medium tracking-tight text-[#141413] max-w-xl">
+                <h2 className="mt-1.5 sm:mt-2 font-serif text-[clamp(1.7rem,3.3vw,2.6rem)] leading-[1.12] font-medium tracking-tight text-[#141413] max-w-xl">
                   {activeItem.title}
                 </h2>
 
-                <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-relaxed text-[#3F3B34] max-w-xl">
+                <p className="mt-2.5 sm:mt-3.5 lg:mt-3 xl:mt-4 text-sm sm:text-base leading-relaxed text-[#3F3B34] max-w-xl">
                   {activeItem.description}
                 </p>
               </div>
 
-              <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-5 sm:mt-6 lg:mt-5 xl:mt-7 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                 <a
                   href={buildModelWhatsappUrl(activeItem)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-[#1A332C] hover:bg-[#132620] text-[#FAF6EE] text-sm font-medium rounded-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
+                  className="inline-flex items-center justify-center gap-2 flex-1 min-[420px]:flex-initial px-4 sm:px-5 py-2.5 min-h-[44px] bg-[#1A332C] hover:bg-[#132620] text-[#FAF6EE] text-xs sm:text-sm font-medium rounded-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A332C]"
                 >
                   <span>Consultar este modelo</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -155,12 +155,12 @@ export function FrameShowcase() {
             </div>
 
             {/* 6-Frame Curated Selector Grid */}
-            <div className="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t border-[#C9B99F]/60">
-              <p className="text-xs font-medium text-[#4F4A42] mb-3.5">
+            <div className="mt-6 sm:mt-8 lg:mt-6 xl:mt-10 pt-5 sm:pt-6 xl:pt-7 border-t border-[#C9B99F]/60">
+              <p className="text-xs font-medium text-[#4F4A42] mb-3 sm:mb-3.5">
                 Modelos em destaque · toque para visualizar
               </p>
 
-              <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 min-[420px]:grid-cols-3 gap-2.5 sm:gap-3.5 lg:gap-4">
                 {EYEWEAR_SHOWCASE.map((item, index) => {
                   const isActive = index === activeIndex;
                   return (
