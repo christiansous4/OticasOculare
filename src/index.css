@@ -69,6 +69,114 @@
   will-change: transform;
 }
 
+@keyframes oculare-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes oculare-hero-drift {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.065) translate3d(-0.6%, -0.8%, 0);
+  }
+}
+
+@keyframes oculare-photo-sheen {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+    opacity: 0.8;
+  }
+  65%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-oculare-marquee {
+  animation: oculare-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.oculare-marquee:hover .animate-oculare-marquee {
+  animation-play-state: paused;
+}
+
+.animate-oculare-hero-drift {
+  animation: oculare-hero-drift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-oculare-photo-sheen {
+  animation: oculare-photo-sheen 7.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.6s infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes oculare-eyewear-turn {
+  0%, 100% {
+    transform: perspective(640px) translate3d(0, 0, 0) rotateY(-8deg) rotateX(2deg);
+  }
+  50% {
+    transform: perspective(640px) translate3d(0, -3px, 0) rotateY(8deg) rotateX(-1.5deg);
+  }
+}
+
+@keyframes oculare-designer-sheen {
+  0% {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  74% {
+    transform: translateX(318px);
+    opacity: 0.95;
+  }
+  84%, 100% {
+    transform: translateX(330px);
+    opacity: 0;
+  }
+}
+
+@keyframes oculare-brow-pulse {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.95;
+  }
+}
+
+.animate-oculare-eyewear-turn {
+  animation: oculare-eyewear-turn 4.8s ease-in-out infinite;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.animate-oculare-designer-sheen {
+  animation: oculare-designer-sheen 3.6s cubic-bezier(0.32, 0.06, 0.24, 0.96) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-oculare-brow-pulse {
+  animation: oculare-brow-pulse 3.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
 .oculare-showcase-stage[data-paused="true"] .animate-oculare-kenburns,
 .oculare-showcase-stage[data-paused="true"] .animate-oculare-progress {
   animation-play-state: paused;
@@ -84,8 +192,19 @@
 
   .animate-oculare-kenburns,
   .animate-oculare-fade-up,
-  .animate-oculare-progress {
+  .animate-oculare-progress,
+  .animate-oculare-marquee,
+  .animate-oculare-hero-drift,
+  .animate-oculare-photo-sheen,
+  .animate-oculare-eyewear-turn,
+  .animate-oculare-designer-sheen,
+  .animate-oculare-brow-pulse {
     animation: none !important;
     transform: none !important;
+  }
+
+  .animate-oculare-photo-sheen,
+  .animate-oculare-designer-sheen {
+    opacity: 0 !important;
   }
 }

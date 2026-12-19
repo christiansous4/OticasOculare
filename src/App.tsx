@@ -17,6 +17,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { StoreAdminPanel } from './components/StoreAdminPanel';
 import { FrameShowcase } from './components/FrameShowcase';
 import { FaqSection } from './components/FaqSection';
+import { OpticalMarquee } from './components/OpticalMarquee';
+import { OpticalLensMark } from './components/OpticalLensMark';
 
 function isPanelLocation(): boolean {
   const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -114,46 +116,55 @@ export default function App() {
       <TopBar />
 
       <main className="flex-1">
-        {/* 1. Hero Editorial — Claro (Marfim Quente → Champanhe Claro) */}
-        <section className="bg-[radial-gradient(ellipse_at_top_left,_#FFFDF9_0%,_transparent_58%),linear-gradient(145deg,_#FDFBF6_0%,_#F6EFE1_55%,_#EDE1CE_100%)] border-b border-[#DFD2BC]">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-10 lg:py-10 xl:py-14 2xl:py-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 xl:gap-12 items-stretch">
-              {/* Editorial copy column */}
-              <ScrollReveal className="lg:col-span-6 flex flex-col justify-center py-0.5 sm:py-2 lg:py-3">
-                <div>
-                  <p className="text-[11px] sm:text-xs font-medium tracking-wide text-[#1A332C] mb-2.5 sm:mb-4">
+        {/* 1. Hero da Loja — Claro (Marfim Quente → Champanhe Claro) */}
+        <section className="bg-[radial-gradient(ellipse_at_top_left,_#FFFDF9_0%,_transparent_58%),linear-gradient(145deg,_#FDFBF6_0%,_#F6EFE1_55%,_#EDE1CE_100%)]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-7 sm:py-10 lg:py-10 xl:py-14 2xl:py-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 xl:gap-12 items-center lg:items-stretch">
+              {/* Store copy (below image on mobile, left column on desktop) */}
+              <ScrollReveal className="order-2 lg:order-1 lg:col-span-6 flex flex-col justify-center text-center lg:text-left py-0.5 sm:py-2 lg:py-3">
+                <div className="mx-auto lg:mx-0 max-w-md lg:max-w-xl">
+                  <OpticalLensMark />
+                  <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] text-[#1A332C] mb-2 sm:mb-3.5">
                     Ótica Oculare · Timon – MA
                   </p>
 
-                  <h1 className="font-serif text-[clamp(1.85rem,4.2vw,3.65rem)] lg:text-[clamp(2.25rem,3.6vw,3.65rem)] leading-[1.08] font-medium tracking-tight text-[#141413] max-w-xl">
+                  <h1 className="font-serif text-[clamp(1.7rem,3.6vw,3.65rem)] lg:text-[clamp(2.25rem,3.6vw,3.65rem)] leading-[1.12] lg:leading-[1.08] font-medium tracking-tight text-[#141413]">
                     Seu novo olhar começa com a armação certa
                   </h1>
 
-                  <p className="mt-3.5 sm:mt-5 text-[15px] sm:text-base leading-relaxed text-[#45413A] max-w-lg">
-                    Na Oculare, contamos com laboratório próprio, modelos variados de armações e
-                    lentes com opções nacionais.
+                  <p className="mt-3 sm:mt-4 lg:mt-5 text-[14px] sm:text-[15px] lg:text-base leading-relaxed text-[#45413A] max-w-md lg:max-w-lg mx-auto lg:mx-0">
+                    Laboratório próprio, armações selecionadas e lentes sob medida com opções
+                    nacionais.
                   </p>
 
-                  <p className="mt-4 sm:mt-6 pt-3.5 sm:pt-5 border-t border-[#DFD2BC] text-xs text-[#59534B] max-w-lg leading-relaxed">
-                    Grau e Solar · Lentes sob medida · Atendimento presencial e pelo WhatsApp
+                  <p className="mt-4 sm:mt-5 lg:mt-6 pt-3.5 sm:pt-4 border-t border-[#DFD2BC]/75 text-[11px] sm:text-xs font-medium tracking-wide text-[#1A332C]/85 max-w-md lg:max-w-lg mx-auto lg:mx-0 leading-relaxed">
+                    Grau e Solar · Até 10x sem juros · Atendimento presencial e online
                   </p>
                 </div>
               </ScrollReveal>
 
-              {/* Campaign visual column */}
-              <ScrollReveal delayMs={80} className="lg:col-span-6">
-                <div className="w-full h-full min-h-[220px] sm:min-h-[300px] lg:min-h-[360px] xl:min-h-[450px] lg:max-h-[70vh] aspect-[4/3] sm:aspect-[16/11] lg:aspect-[5/4] xl:aspect-auto overflow-hidden rounded-sm bg-[#EDE3D2] border border-[#DFD2BC]">
-                  <ResilientImage
-                    src={EDITORIAL_IMAGES.hero}
-                    alt="Mulher sorrindo usando armação Oculare em ambiente arquitetônico de concreto e travertino iluminado por luz natural"
-                    fallbackTitle="Oculare"
-                    priority
-                    className="w-full h-full object-cover object-[50%_20%]"
+              {/* Campaign visual with continuous slow lens drift & glass reflection sheen */}
+              <ScrollReveal delayMs={80} className="order-1 lg:order-2 lg:col-span-6">
+                <div className="relative w-full h-full min-h-[210px] sm:min-h-[300px] lg:min-h-[360px] xl:min-h-[450px] lg:max-h-[70vh] aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] xl:aspect-auto overflow-hidden rounded-sm bg-[#EDE3D2] border border-[#DFD2BC] shadow-[0_10px_30px_rgba(68,53,34,0.08)]">
+                  <div className="w-full h-full animate-oculare-hero-drift">
+                    <ResilientImage
+                      src={EDITORIAL_IMAGES.hero}
+                      alt="Mulher sorrindo usando armação Oculare em ambiente arquitetônico de concreto e travertino iluminado por luz natural"
+                      fallbackTitle="Oculare"
+                      priority
+                      className="w-full h-full object-cover object-[50%_20%]"
+                    />
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-[linear-gradient(90deg,transparent_0%,rgba(255,253,249,0.28)_50%,transparent_100%)] animate-oculare-photo-sheen"
                   />
                 </div>
               </ScrollReveal>
             </div>
           </div>
+
+          <OpticalMarquee />
         </section>
 
         {/* 2. Vitrine de Armações com Animação Suave */}
