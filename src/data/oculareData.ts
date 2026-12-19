@@ -148,3 +148,42 @@ export const STORE_LOCATIONS: StoreLocation[] = [
       'https://www.google.com/maps/search/?api=1&query=Av.+Benedito+Ferreira+Campos,+1030+-+Parque+Alvorada,+Timon',
   },
 ];
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    id: 'pagamento',
+    question: 'Pagamento e parcelamento',
+    answer:
+      'Parcelamento em até 10x sem juros. Confirme condições de entrada, descontos à vista e regras de cupom entrando em contato nos nossos canais oficiais ou em uma das nossas lojas físicas.',
+  },
+  {
+    id: 'receita-pedido',
+    question: 'Como envio minha receita e solicito orçamento?',
+    answer:
+      'Você pode enviar uma foto da sua receita pelo nosso WhatsApp ou preencher o formulário de atendimento acima para receber indicações de armações e orçamento de lentes sob medida.',
+  },
+  {
+    id: 'laboratorio',
+    question: 'Vocês possuem laboratório próprio?',
+    answer:
+      'Sim. Na Oculare contamos com laboratório próprio, modelos variados de armações de grau e solares, e lentes com opções nacionais.',
+  },
+  {
+    id: 'consultas-receita',
+    question: 'Avaliação visual e prescrição',
+    answer:
+      'Oferecemos consulta facilitada e atendimento com equipamentos de medição de precisão. Para um atendimento ainda mais assertivo, traga sua receita atualizada e consulte nossa equipe sobre orientações de adaptação ao seu grau.',
+  },
+  {
+    id: 'prazos-entrega',
+    question: 'Prazos de confecção e entrega',
+    answer:
+      'O prazo padrão de entrega dos óculos é de até 30 dias úteis, variando conforme a especificação das lentes escolhidas. Em casos específicos, contamos com montagem expressa em nosso laboratório próprio a partir de 30 minutos — confirme a disponibilidade para o seu grau com nossa equipe.',
+  },
+];

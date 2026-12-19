@@ -16,6 +16,7 @@ import { ScrollReveal } from './components/ScrollReveal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { StoreAdminPanel } from './components/StoreAdminPanel';
 import { FrameShowcase } from './components/FrameShowcase';
+import { FaqSection } from './components/FaqSection';
 
 function isPanelLocation(): boolean {
   const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -316,6 +317,9 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* 5. Perguntas Frequentes — Claro (Marfim Quente → Areia Suave) */}
+        <FaqSection />
       </main>
 
       {/* Quiet Footer — Claro (Marfim Champanhe Suave) */}

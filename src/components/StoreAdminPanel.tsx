@@ -67,13 +67,32 @@ function buildCustomerOutreachUrl(item: ConsultationRequestItem): string {
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
+function normalizeCustomerKey(item: ConsultationRequestItem): string {
+  let digits = item.phone.replace(/\D/g, '');
+  if (digits.length > 11 && digits.startsWith('55')) {
+    digits = digits.slice(2);
+  }
+  if (digits.length >= 8) {
+    return `tel:${digits}`;
+  }
+  return `nome:${item.name.trim().toLowerCase().replace(/\s+/g, ' ')}`;
+}
+
+interface CustomerHistoryMeta {
+  totalSubmissions: number;
+  contactOrder: number;
+  isRecurring: boolean;
+}
+
 function RequestCard({
   item,
+  customerMeta,
   onStatusChange,
   onSaveNote,
   onDelete,
 }: {
   item: ConsultationRequestItem;
+  customerMeta: CustomerHistoryMeta;
   onStatusChange: (id: string, status: ConsultationStatus) => Promise<void>;
   onSaveNote: (id: string, note: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
@@ -120,6 +139,11 @@ function RequestCard({
             >
               {STATUS_OPTIONS.find((opt) => opt.value === item.status)?.label}
             </span>
+            {customerMeta.isRecurring && (
+              <span className="inline-block px-2 py-0.5 text-[11px] font-medium border border-[#1A332C]/30 bg-[#EEF4F1] text-[#1A332C] rounded-sm tabular-nums">
+                Cliente recorrente · {customerMeta.contactOrder}º contato
+              </span>
+            )}
           </div>
 
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#5C5B57] tabular-nums">
@@ -291,7 +315,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [panelError, setPanelError] = useState<Error | null>(null);
 
-  const [statusFilter, setStatusFilter] = useState<'todos' | ConsultationStatus>('todos');
+  const [customerFilter, setCustomerFilter] = useState<'todos' | 'novos' | 'recorrentes'>('todos');
   const [searchTerm, setSearchTerm] = useState('');
 
   const [teamMembers, setTeamMembers] = useState<AdminMemberItem[]>([]);
@@ -377,18 +401,59 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
     return unsubscribe;
   }, [authReady, user, isAdmin, ownerMode]);
 
-  const counts = useMemo(() => {
-    const summary = { todos: requests.length, novo: 0, em_atendimento: 0, concluido: 0 };
+  const customerMetaById = useMemo(() => {
+    const groups = new Map<string, ConsultationRequestItem[]>();
     for (const item of requests) {
-      summary[item.status] += 1;
+      const key = normalizeCustomerKey(item);
+      const list = groups.get(key);
+      if (list) {
+        list.push(item);
+      } else {
+        groups.set(key, [item]);
+      }
     }
-    return summary;
+
+    const metaMap = new Map<string, CustomerHistoryMeta>();
+    for (const list of groups.values()) {
+      const sorted = [...list].sort((a, b) => {
+        const timeA = a.createdAt ? a.createdAt.getTime() : 0;
+        const timeB = b.createdAt ? b.createdAt.getTime() : 0;
+        return timeA - timeB;
+      });
+      const totalSubmissions = sorted.length;
+      sorted.forEach((item, index) => {
+        metaMap.set(item.id, {
+          totalSubmissions,
+          contactOrder: index + 1,
+          isRecurring: totalSubmissions > 1,
+        });
+      });
+    }
+
+    return metaMap;
   }, [requests]);
+
+  const counts = useMemo(() => {
+    let novos = 0;
+    let recorrentes = 0;
+    for (const item of requests) {
+      const meta = customerMetaById.get(item.id);
+      if (meta?.isRecurring) {
+        recorrentes += 1;
+      } else {
+        novos += 1;
+      }
+    }
+    return { todos: requests.length, novos, recorrentes };
+  }, [requests, customerMetaById]);
 
   const filteredRequests = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     return requests.filter((item) => {
-      if (statusFilter !== 'todos' && item.status !== statusFilter) return false;
+      const meta = customerMetaById.get(item.id);
+      const isRecurring = meta?.isRecurring ?? false;
+      if (customerFilter === 'novos' && isRecurring) return false;
+      if (customerFilter === 'recorrentes' && !isRecurring) return false;
       if (!term) return true;
       return (
         item.name.toLowerCase().includes(term) ||
@@ -396,7 +461,7 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
         item.interest.toLowerCase().includes(term)
       );
     });
-  }, [requests, statusFilter, searchTerm]);
+  }, [requests, customerFilter, customerMetaById, searchTerm]);
 
   const formatAuthError = (error: unknown): string | null => {
     const code =
@@ -590,21 +655,21 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
 
               <div className="grid grid-cols-3 gap-3 sm:gap-6 border border-[#E2E0D9] bg-white rounded-sm px-3.5 sm:px-5 py-3 sm:py-3.5 w-full lg:w-auto shrink-0 tabular-nums">
                 <div>
+                  <div className="text-[11px] text-[#5C5B57]">Todos</div>
+                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#141413]">
+                    {counts.todos}
+                  </div>
+                </div>
+                <div>
                   <div className="text-[11px] text-[#5C5B57]">Novos</div>
                   <div className="font-serif text-xl sm:text-2xl font-medium text-[#1A332C]">
-                    {counts.novo}
+                    {counts.novos}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[#5C5B57]">Em contato</div>
-                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#141413]">
-                    {counts.em_atendimento}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-[#5C5B57]">Concluídos</div>
+                  <div className="text-[11px] text-[#5C5B57]">Recorrentes</div>
                   <div className="font-serif text-xl sm:text-2xl font-medium text-[#6E6D68]">
-                    {counts.concluido}
+                    {counts.recorrentes}
                   </div>
                 </div>
               </div>
@@ -615,17 +680,16 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
                 {(
                   [
                     { key: 'todos', label: `Todos (${counts.todos})` },
-                    { key: 'novo', label: `Novos (${counts.novo})` },
-                    { key: 'em_atendimento', label: `Em atendimento (${counts.em_atendimento})` },
-                    { key: 'concluido', label: `Concluídos (${counts.concluido})` },
+                    { key: 'novos', label: `Novos (${counts.novos})` },
+                    { key: 'recorrentes', label: `Recorrentes (${counts.recorrentes})` },
                   ] as const
                 ).map((tab) => {
-                  const active = statusFilter === tab.key;
+                  const active = customerFilter === tab.key;
                   return (
                     <button
                       key={tab.key}
                       type="button"
-                      onClick={() => setStatusFilter(tab.key)}
+                      onClick={() => setCustomerFilter(tab.key)}
                       className={`pb-1.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                         active
                           ? 'border-[#1A332C] text-[#141413]'
@@ -675,6 +739,13 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
                   <RequestCard
                     key={item.id}
                     item={item}
+                    customerMeta={
+                      customerMetaById.get(item.id) ?? {
+                        totalSubmissions: 1,
+                        contactOrder: 1,
+                        isRecurring: false,
+                      }
+                    }
                     onStatusChange={updateConsultationStatus}
                     onSaveNote={updateConsultationInternalNote}
                     onDelete={deleteConsultationRequest}

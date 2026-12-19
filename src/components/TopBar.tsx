@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { label: 'Armações', href: '#armacoes' },
   { label: 'Canais e Consultoria', href: '#contato' },
   { label: 'Localização', href: '#localizacao' },
+  { label: 'Dúvidas', href: '#perguntas-frequentes' },
 ] as const;
 
 export function TopBar() {
@@ -25,7 +26,7 @@ export function TopBar() {
 
         <nav
           aria-label="Navegação principal"
-          className="hidden md:flex items-center gap-5 lg:gap-8 text-[13px] lg:text-sm font-medium text-[#4B463F]"
+          className="hidden md:flex items-center gap-4 lg:gap-7 text-[13px] lg:text-sm font-medium text-[#4B463F]"
         >
           {NAV_ITEMS.map((item) => (
             <a
