@@ -8,6 +8,7 @@ import {
   LogOut,
   Search,
   ShieldAlert,
+  Star,
   Trash2,
   UserPlus,
 } from 'lucide-react';
@@ -29,6 +30,15 @@ import {
   updateConsultationInternalNote,
   updateConsultationStatus,
 } from '../lib/consultationService';
+import {
+  computeReviewStats,
+  CustomerReviewItem,
+  deleteCustomerReview,
+  getUnitLabel,
+  ReviewStatus,
+  subscribeAllReviews,
+  updateReviewStatus,
+} from '../lib/reviewService';
 
 interface StoreAdminPanelProps {
   onBackToSite: () => void;
@@ -303,6 +313,128 @@ function RequestCard({
   );
 }
 
+function ReviewModerationCard({
+  item,
+  onStatusChange,
+  onDelete,
+}: {
+  item: CustomerReviewItem;
+  onStatusChange: (id: string, status: ReviewStatus) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [updating, setUpdating] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const isApproved = item.status === 'aprovado';
+
+  return (
+    <article className="bg-white border border-[#E2E0D9] rounded-sm p-4 sm:p-5 lg:p-6 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="font-serif text-2xl font-medium text-[#141413] break-words">
+              {item.author}
+            </h3>
+            <span
+              className={`inline-block px-2 py-0.5 text-[11px] font-medium border rounded-sm ${
+                isApproved
+                  ? 'text-[#1A332C] border-[#1A332C]/35 bg-[#F2F6F4]'
+                  : 'text-[#7C4A03] border-[#D97706]/35 bg-[#FEF8EE]'
+              }`}
+            >
+              {isApproved ? 'Publicada' : 'Pendente'}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5C5B57] tabular-nums">
+            <span className="inline-flex items-center gap-0.5" aria-label={`Nota ${item.rating} de 5`}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`w-3.5 h-3.5 ${
+                    star <= item.rating
+                      ? 'text-[#1A332C] fill-[#1A332C]'
+                      : 'text-[#DCDAD2] fill-transparent'
+                  }`}
+                  aria-hidden="true"
+                />
+              ))}
+              <span className="ml-1 font-medium text-[#141413]">{item.rating}.0</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{getUnitLabel(item.unitId)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{formatDateTimePtBr(item.createdAt)}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={updating}
+            onClick={async () => {
+              setUpdating(true);
+              try {
+                await onStatusChange(item.id, isApproved ? 'pendente' : 'aprovado');
+              } finally {
+                setUpdating(false);
+              }
+            }}
+            className={`min-h-[40px] px-4 py-2 text-xs font-medium rounded-sm transition-colors ${
+              isApproved
+                ? 'text-[#141413] border border-[#DCDAD2] hover:border-[#141413]'
+                : 'text-white bg-[#1A332C] hover:bg-[#132620]'
+            }`}
+          >
+            {updating ? 'Salvando...' : isApproved ? 'Ocultar do site' : 'Aprovar e publicar'}
+          </button>
+
+          {confirmDelete ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={async () => {
+                  setDeleting(true);
+                  try {
+                    await onDelete(item.id);
+                  } finally {
+                    setDeleting(false);
+                  }
+                }}
+                className="min-h-[40px] px-3 text-xs font-medium text-white bg-[#991B1B] hover:bg-[#7F1D1D] rounded-sm transition-colors"
+              >
+                {deleting ? 'Excluindo...' : 'Confirmar'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="min-h-[40px] px-3 text-xs font-medium text-[#5C5B57] border border-[#DCDAD2] rounded-sm hover:text-[#141413]"
+              >
+                Cancelar
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 text-xs font-medium text-[#6E6D68] hover:text-[#991B1B] transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Excluir</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="p-3.5 bg-[#F8F8F6] border border-[#EAE8E2] rounded-sm text-sm text-[#363532] leading-relaxed break-words">
+        “{item.comment}”
+      </div>
+    </article>
+  );
+}
+
 export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -311,8 +443,13 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const [panelSection, setPanelSection] = useState<'atendimentos' | 'avaliacoes'>('atendimentos');
+
   const [requests, setRequests] = useState<ConsultationRequestItem[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
+  const [reviews, setReviews] = useState<CustomerReviewItem[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<'todas' | ReviewStatus>('todas');
   const [panelError, setPanelError] = useState<Error | null>(null);
 
   const [customerFilter, setCustomerFilter] = useState<'todos' | 'novos' | 'recorrentes'>('todos');
@@ -379,6 +516,26 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
       (error) => {
         setLoadingRequests(false);
         setPanelError(error);
+      }
+    );
+
+    return unsubscribe;
+  }, [authReady, user, isAdmin]);
+
+  useEffect(() => {
+    if (!authReady || !user || !isAdmin) {
+      setReviews([]);
+      return;
+    }
+
+    setLoadingReviews(true);
+    const unsubscribe = subscribeAllReviews(
+      (items) => {
+        setReviews(items);
+        setLoadingReviews(false);
+      },
+      () => {
+        setLoadingReviews(false);
       }
     );
 
@@ -462,6 +619,24 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
       );
     });
   }, [requests, customerFilter, customerMetaById, searchTerm]);
+
+  const approvedReviews = useMemo(
+    () => reviews.filter((item) => item.status === 'aprovado'),
+    [reviews]
+  );
+
+  const reviewStats = useMemo(() => computeReviewStats(approvedReviews), [approvedReviews]);
+
+  const reviewCounts = useMemo(() => {
+    const aprovadas = approvedReviews.length;
+    const pendentes = reviews.length - aprovadas;
+    return { todas: reviews.length, pendentes, aprovadas };
+  }, [reviews.length, approvedReviews.length]);
+
+  const filteredReviews = useMemo(() => {
+    if (reviewFilter === 'todas') return reviews;
+    return reviews.filter((item) => item.status === reviewFilter);
+  }, [reviews, reviewFilter]);
 
   const formatAuthError = (error: unknown): string | null => {
     const code =
@@ -639,119 +814,246 @@ export function StoreAdminPanel({ onBackToSite }: StoreAdminPanelProps) {
           </div>
         ) : (
           <div className="space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E5E4DE]">
-              <div>
-                <p className="text-xs font-medium text-[#1A332C] mb-2">
-                  Gestão de atendimentos · Ótica Oculare
-                </p>
-                <h1 className="font-serif text-3xl lg:text-4xl font-medium tracking-tight text-[#141413]">
-                  Solicitações recebidas pelo site
-                </h1>
-                <p className="mt-2 text-sm text-[#5C5B57]">
-                  Todo cliente que clica em iniciar atendimento no formulário aparece aqui, mesmo se
-                  não concluir o envio no WhatsApp.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 sm:gap-6 border border-[#E2E0D9] bg-white rounded-sm px-3.5 sm:px-5 py-3 sm:py-3.5 w-full lg:w-auto shrink-0 tabular-nums">
-                <div>
-                  <div className="text-[11px] text-[#5C5B57]">Todos</div>
-                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#141413]">
-                    {counts.todos}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-[#5C5B57]">Novos</div>
-                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#1A332C]">
-                    {counts.novos}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-[#5C5B57]">Recorrentes</div>
-                  <div className="font-serif text-xl sm:text-2xl font-medium text-[#6E6D68]">
-                    {counts.recorrentes}
-                  </div>
-                </div>
-              </div>
+            <div className="flex items-center gap-6 border-b border-[#E5E4DE]">
+              <button
+                type="button"
+                onClick={() => setPanelSection('atendimentos')}
+                className={`pb-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  panelSection === 'atendimentos'
+                    ? 'border-[#1A332C] text-[#141413]'
+                    : 'border-transparent text-[#5C5B57] hover:text-[#141413]'
+                }`}
+              >
+                Atendimentos ({counts.todos})
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanelSection('avaliacoes')}
+                className={`pb-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap inline-flex items-center gap-2 ${
+                  panelSection === 'avaliacoes'
+                    ? 'border-[#1A332C] text-[#141413]'
+                    : 'border-transparent text-[#5C5B57] hover:text-[#141413]'
+                }`}
+              >
+                <span>Avaliações ({reviewCounts.todas})</span>
+                {reviewCounts.pendentes > 0 && (
+                  <span className="px-1.5 py-0.5 text-[11px] font-medium bg-[#FEF8EE] text-[#7C4A03] border border-[#D97706]/35 rounded-sm tabular-nums">
+                    {reviewCounts.pendentes} pendente{reviewCounts.pendentes === 1 ? '' : 's'}
+                  </span>
+                )}
+              </button>
             </div>
 
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto flex-nowrap border-b border-[#E5E4DE] md:border-b-0 pb-2 md:pb-0 -mx-1 px-1">
-                {(
-                  [
-                    { key: 'todos', label: `Todos (${counts.todos})` },
-                    { key: 'novos', label: `Novos (${counts.novos})` },
-                    { key: 'recorrentes', label: `Recorrentes (${counts.recorrentes})` },
-                  ] as const
-                ).map((tab) => {
-                  const active = customerFilter === tab.key;
-                  return (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setCustomerFilter(tab.key)}
-                      className={`pb-1.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                        active
-                          ? 'border-[#1A332C] text-[#141413]'
-                          : 'border-transparent text-[#5C5B57] hover:text-[#141413]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
+            {panelSection === 'atendimentos' ? (
+              <>
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E5E4DE]">
+                  <div>
+                    <p className="text-xs font-medium text-[#1A332C] mb-2">
+                      Gestão de atendimentos · Ótica Oculare
+                    </p>
+                    <h1 className="font-serif text-3xl lg:text-4xl font-medium tracking-tight text-[#141413]">
+                      Solicitações recebidas pelo site
+                    </h1>
+                    <p className="mt-2 text-sm text-[#5C5B57]">
+                      Todo cliente que clica em iniciar atendimento no formulário aparece aqui, mesmo se
+                      não concluir o envio no WhatsApp.
+                    </p>
+                  </div>
 
-              <div className="relative w-full md:w-72">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8E8C84]"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Buscar nome ou telefone"
-                  className="w-full min-h-[42px] pl-9 pr-3.5 py-2 text-base sm:text-sm bg-white border border-[#DCDAD2] rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C]"
-                />
-              </div>
-            </div>
+                  <div className="grid grid-cols-3 gap-3 sm:gap-6 border border-[#E2E0D9] bg-white rounded-sm px-3.5 sm:px-5 py-3 sm:py-3.5 w-full lg:w-auto shrink-0 tabular-nums">
+                    <div>
+                      <div className="text-[11px] text-[#5C5B57]">Todos</div>
+                      <div className="font-serif text-xl sm:text-2xl font-medium text-[#141413]">
+                        {counts.todos}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#5C5B57]">Novos</div>
+                      <div className="font-serif text-xl sm:text-2xl font-medium text-[#1A332C]">
+                        {counts.novos}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#5C5B57]">Recorrentes</div>
+                      <div className="font-serif text-xl sm:text-2xl font-medium text-[#6E6D68]">
+                        {counts.recorrentes}
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-            {loadingRequests ? (
-              <div className="py-16 flex flex-col items-center justify-center gap-3 text-sm text-[#5C5B57]">
-                <Loader2 className="w-6 h-6 animate-spin text-[#1A332C]" aria-hidden="true" />
-                <span>Carregando atendimentos...</span>
-              </div>
-            ) : filteredRequests.length === 0 ? (
-              <div className="bg-white border border-[#E2E0D9] rounded-sm p-10 text-center">
-                <p className="font-serif text-2xl font-medium text-[#141413]">
-                  Nenhum atendimento encontrado
-                </p>
-                <p className="mt-2 text-sm text-[#5C5B57]">
-                  {requests.length === 0
-                    ? 'Assim que os clientes preencherem o formulário no site, os contatos aparecerão aqui.'
-                    : 'Tente mudar o filtro ou limpar o termo de busca.'}
-                </p>
-              </div>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto flex-nowrap border-b border-[#E5E4DE] md:border-b-0 pb-2 md:pb-0 -mx-1 px-1">
+                    {(
+                      [
+                        { key: 'todos', label: `Todos (${counts.todos})` },
+                        { key: 'novos', label: `Novos (${counts.novos})` },
+                        { key: 'recorrentes', label: `Recorrentes (${counts.recorrentes})` },
+                      ] as const
+                    ).map((tab) => {
+                      const active = customerFilter === tab.key;
+                      return (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setCustomerFilter(tab.key)}
+                          className={`pb-1.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                            active
+                              ? 'border-[#1A332C] text-[#141413]'
+                              : 'border-transparent text-[#5C5B57] hover:text-[#141413]'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative w-full md:w-72">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8E8C84]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      placeholder="Buscar nome ou telefone"
+                      className="w-full min-h-[42px] pl-9 pr-3.5 py-2 text-base sm:text-sm bg-white border border-[#DCDAD2] rounded-sm text-[#141413] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#1A332C]"
+                    />
+                  </div>
+                </div>
+
+                {loadingRequests ? (
+                  <div className="py-16 flex flex-col items-center justify-center gap-3 text-sm text-[#5C5B57]">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#1A332C]" aria-hidden="true" />
+                    <span>Carregando atendimentos...</span>
+                  </div>
+                ) : filteredRequests.length === 0 ? (
+                  <div className="bg-white border border-[#E2E0D9] rounded-sm p-10 text-center">
+                    <p className="font-serif text-2xl font-medium text-[#141413]">
+                      Nenhum atendimento encontrado
+                    </p>
+                    <p className="mt-2 text-sm text-[#5C5B57]">
+                      {requests.length === 0
+                        ? 'Assim que os clientes preencherem o formulário no site, os contatos aparecerão aqui.'
+                        : 'Tente mudar o filtro ou limpar o termo de busca.'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {filteredRequests.map((item) => (
+                      <RequestCard
+                        key={item.id}
+                        item={item}
+                        customerMeta={
+                          customerMetaById.get(item.id) ?? {
+                            totalSubmissions: 1,
+                            contactOrder: 1,
+                            isRecurring: false,
+                          }
+                        }
+                        onStatusChange={updateConsultationStatus}
+                        onSaveNote={updateConsultationInternalNote}
+                        onDelete={deleteConsultationRequest}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="space-y-4">
-                {filteredRequests.map((item) => (
-                  <RequestCard
-                    key={item.id}
-                    item={item}
-                    customerMeta={
-                      customerMetaById.get(item.id) ?? {
-                        totalSubmissions: 1,
-                        contactOrder: 1,
-                        isRecurring: false,
-                      }
-                    }
-                    onStatusChange={updateConsultationStatus}
-                    onSaveNote={updateConsultationInternalNote}
-                    onDelete={deleteConsultationRequest}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E5E4DE]">
+                  <div>
+                    <p className="text-xs font-medium text-[#1A332C] mb-2">
+                      Moderação de avaliações · Ótica Oculare
+                    </p>
+                    <h1 className="font-serif text-3xl lg:text-4xl font-medium tracking-tight text-[#141413]">
+                      Avaliações recebidas pelo site
+                    </h1>
+                    <p className="mt-2 text-sm text-[#5C5B57]">
+                      A nota média pública começa em 5.0 e é recalculada automaticamente conforme você
+                      aprova ou oculta avaliações aqui.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3 sm:gap-6 border border-[#E2E0D9] bg-white rounded-sm px-3.5 sm:px-5 py-3 sm:py-3.5 w-full lg:w-auto shrink-0 tabular-nums">
+                    <div>
+                      <div className="text-[11px] text-[#5C5B57]">Média pública</div>
+                      <div className="font-serif text-xl sm:text-2xl font-medium text-[#141413]">
+                        {reviewStats.average.toFixed(1)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#5C5B57]">Pendentes</div>
+                      <div className="font-serif text-xl sm:text-2xl font-medium text-[#7C4A03]">
+                        {reviewCounts.pendentes}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#5C5B57]">Publicadas</div>
+                      <div className="font-serif text-xl sm:text-2xl font-medium text-[#1A332C]">
+                        {reviewCounts.aprovadas}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto flex-nowrap border-b border-[#E5E4DE] md:border-b-0 pb-2 md:pb-0">
+                  {(
+                    [
+                      { key: 'todas', label: `Todas (${reviewCounts.todas})` },
+                      { key: 'pendente', label: `Pendentes (${reviewCounts.pendentes})` },
+                      { key: 'aprovado', label: `Publicadas (${reviewCounts.aprovadas})` },
+                    ] as const
+                  ).map((tab) => {
+                    const active = reviewFilter === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setReviewFilter(tab.key)}
+                        className={`pb-1.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                          active
+                            ? 'border-[#1A332C] text-[#141413]'
+                            : 'border-transparent text-[#5C5B57] hover:text-[#141413]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {loadingReviews ? (
+                  <div className="py-16 flex flex-col items-center justify-center gap-3 text-sm text-[#5C5B57]">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#1A332C]" aria-hidden="true" />
+                    <span>Carregando avaliações...</span>
+                  </div>
+                ) : filteredReviews.length === 0 ? (
+                  <div className="bg-white border border-[#E2E0D9] rounded-sm p-10 text-center">
+                    <p className="font-serif text-2xl font-medium text-[#141413]">
+                      Nenhuma avaliação encontrada
+                    </p>
+                    <p className="mt-2 text-sm text-[#5C5B57]">
+                      {reviews.length === 0
+                        ? 'Assim que os clientes enviarem avaliações pelo site, elas aparecerão aqui para aprovação.'
+                        : 'Nenhuma avaliação corresponde ao filtro selecionado.'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {filteredReviews.map((item) => (
+                      <ReviewModerationCard
+                        key={item.id}
+                        item={item}
+                        onStatusChange={updateReviewStatus}
+                        onDelete={deleteCustomerReview}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
             )}
 
             {ownerMode && (

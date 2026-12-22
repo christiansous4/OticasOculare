@@ -16,6 +16,7 @@ import { ScrollReveal } from './components/ScrollReveal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { StoreAdminPanel } from './components/StoreAdminPanel';
 import { FrameShowcase } from './components/FrameShowcase';
+import { ReviewsSection } from './components/ReviewsSection';
 import { FaqSection } from './components/FaqSection';
 import { OpticalMarquee } from './components/OpticalMarquee';
 import { OpticalLensMark } from './components/OpticalLensMark';
@@ -329,7 +330,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* 5. Perguntas Frequentes — Claro (Marfim Quente → Areia Suave) */}
+        {/* 5. Avaliações de Clientes com Média Dinâmica */}
+        <ReviewsSection />
+
+        {/* 6. Perguntas Frequentes — Claro (Marfim Quente → Areia Suave) */}
         <FaqSection />
       </main>
 

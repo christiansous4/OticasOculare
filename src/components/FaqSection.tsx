@@ -4,7 +4,7 @@ import { FAQ_ITEMS } from '../data/oculareData';
 import { ScrollReveal } from './ScrollReveal';
 
 export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
