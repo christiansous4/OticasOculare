@@ -82,6 +82,50 @@
         }
       },
       "required": ["email", "addedBy", "createdAt"]
+    },
+    "CustomerReview": {
+      "title": "Avaliação de Cliente",
+      "description": "Avaliação pública enviada pelo site e moderada pela equipe autorizada da Oculare no painel.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Nome exibido do cliente que avaliou."
+        },
+        "unitId": {
+          "type": "string",
+          "enum": ["cocais-shopping", "parque-alvorada"],
+          "description": "Unidade visitada pelo cliente."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Nota de 1 a 5 estrelas atribuída pelo cliente."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320,
+          "description": "Depoimento sobre o atendimento, armação ou lentes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pendente", "aprovado"],
+          "description": "Status de moderação: inicia sempre como pendente até aprovação no painel."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora do servidor no envio da avaliação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora do servidor na última alteração de moderação."
+        }
+      },
+      "required": ["author", "unitId", "rating", "comment", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -96,6 +140,12 @@
         "$ref": "#/entities/AdminMember"
       },
       "description": "Lista de e-mails Google autorizados a acessar o painel restrito da Oculare."
+    },
+    "/customerReviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/CustomerReview"
+      },
+      "description": "Avaliações enviadas pelos visitantes (sempre pendentes na criação) e exibidas publicamente somente após aprovação no painel."
     }
   }
 }

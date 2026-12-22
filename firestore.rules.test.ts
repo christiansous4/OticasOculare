@@ -8,8 +8,8 @@ export const DIRTY_DOZEN_SECURITY_CASES = [
   '6. Create consultationRequest with forged client createdAt must be denied',
   '7. Create consultationRequest with >100 char name or >128 char ID must be denied',
   '8. Create consultationRequest with empty (<2) or >100 char interest must be denied',
-  '9. Non-admin update or delete on /consultationRequests/{id} must be denied',
-  '10. Admin update modifying immutable phone or createdAt must be denied',
-  '11. Non-owner staff admin creating or deleting /admins/{email} must be denied',
-  '12. Read or write on undeclared paths must be denied by catch-all rule',
+  '9. Non-admin update or delete on /consultationRequests/{id} or /customerReviews/{id} must be denied',
+  '10. Admin update modifying immutable phone, rating, comment, or createdAt must be denied',
+  '11. Create customerReview with status="aprovado", invalid rating (0, 6, string), ghost key, or forged timestamp must be denied',
+  '12. Public read/list of pending customerReviews or any undeclared path must be denied',
 ] as const;

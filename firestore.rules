@@ -108,6 +108,42 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidCustomerReview(data) {
+      return data.keys().hasAll([
+          'author',
+          'unitId',
+          'rating',
+          'comment',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'author',
+          'unitId',
+          'rating',
+          'comment',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.author is string &&
+        data.author.size() >= 2 &&
+        data.author.size() <= 60 &&
+        data.unitId is string &&
+        data.unitId in ['cocais-shopping', 'parque-alvorada'] &&
+        data.rating is int &&
+        data.rating >= 1 &&
+        data.rating <= 5 &&
+        data.comment is string &&
+        data.comment.size() >= 10 &&
+        data.comment.size() <= 320 &&
+        data.status is string &&
+        data.status in ['pendente', 'aprovado'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     match /consultationRequests/{requestId} {
       allow get: if isValidId(requestId) && isAdmin();
       allow list: if isAdmin();
@@ -159,6 +195,36 @@ service cloud.firestore {
       allow delete: if isValidEmailId(adminEmail) &&
         isBootstrappedAdmin() &&
         adminEmail != 'christiankawan192@gmail.com';
+    }
+
+    match /customerReviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (
+        existing().status == 'aprovado' ||
+        isAdmin()
+      );
+      allow list: if existing().status == 'aprovado' || isAdmin();
+
+      allow create: if isValidId(reviewId) &&
+        isValidCustomerReview(incoming()) &&
+        incoming().status == 'pendente' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(reviewId) &&
+        isValidCustomerReview(incoming()) &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'updatedAt'
+        ]) &&
+        incoming().author == existing().author &&
+        incoming().unitId == existing().unitId &&
+        incoming().rating == existing().rating &&
+        incoming().comment == existing().comment &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(reviewId) && isAdmin();
     }
   }
 }
